@@ -21,7 +21,7 @@ export function stormChart(root, rows) {
   });
   const readout = document.createElement("p");
   readout.className = "readout";
-  root.append(svg, readout);
+  root.replaceChildren(svg, readout); // replace, so a live edit doesn't add a second chart
   let picked = null, width = 0;
 
   function draw() {
@@ -88,6 +88,7 @@ export function stormChart(root, rows) {
 }
 
 export function stormTable(body, rows) {
+  body.replaceChildren();
   for (const d of rows) {
     const tr = body.insertRow();
     for (const v of [hour.format(new Date(d.time)), nT(d.observed), nT(d.forecast)]) tr.insertCell().textContent = v;

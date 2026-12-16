@@ -26,6 +26,9 @@ const noise = (x) => {
 };
 
 export function sky(canvas, stars, dst) {
+  // A live edit runs this again on the same canvas, so stop the previous run first.
+  canvas.running?.abort();
+  const {signal} = (canvas.running = new AbortController());
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
@@ -101,7 +104,7 @@ export function sky(canvas, stars, dst) {
   }
 
   function tick(now) {
-    if (!canvas.isConnected) return;
+    if (signal.aborted || !canvas.isConnected) return;
     requestAnimationFrame(tick);
     if (still.matches || now - last < FRAME_MS) return;
     s += (target - s) * (1 - Math.exp((last - now) / 400));
@@ -110,7 +113,7 @@ export function sky(canvas, stars, dst) {
   }
 
   drawStars();
-  addEventListener("resize", drawStars);
+  addEventListener("resize", drawStars, {signal});
   draw(0);
   requestAnimationFrame(tick);
 
