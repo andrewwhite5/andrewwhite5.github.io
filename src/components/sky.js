@@ -3,6 +3,7 @@
 // lower down, and broad uneven rays that seem to lean toward a point overhead.
 // It draws a small canvas a few times a second and lets the browser scale it up, to stay light on the CPU.
 const W = 240, H = 135, FRAME_MS = 80;
+const FULL_STORM = 400; // the sky stops changing at -400 nT
 
 export function level(dst) {
   if (dst > -30) return "quiet";
@@ -34,7 +35,7 @@ export function sky(canvas, stars, dst) {
   let target = strength(dst), s = target, last = 0;
 
   function strength(v) {
-    return Math.min(1, Math.max(0, -(v ?? 0) / 260));
+    return Math.min(1, Math.max(0, -(v ?? 0) / FULL_STORM));
   }
 
   function paintStrip(strip, low, mid, top) {
@@ -64,7 +65,7 @@ export function sky(canvas, stars, dst) {
     ctx.fillRect(0, 0, W, H);
     for (let c = 0; c < 3; c++) {
       const base = H * (0.66 + 0.07 * c + 0.12 * s);
-      const tall = H * (0.3 + 0.62 * s) * (1 - 0.14 * c);
+      const tall = H * (0.15 + 0.77 * s ** 0.7) * (1 - 0.14 * c);
       for (let x = -40; x < W + 40; x++) {
         const u = x / W;
         const y = base + 9 * Math.sin(u * 5 + c * 2.1 + t * 0.11) + 10 * (noise(u * 7 + c * 31 - t * 0.06) - 0.5);
@@ -75,7 +76,7 @@ export function sky(canvas, stars, dst) {
         // Lean each ray toward a point above the screen.
         const lean = (s * (x - W * 0.56)) / (H * 1.9);
         ctx.setTransform(1, 0, lean, 1, x, y);
-        const alpha = (0.34 + 0.3 * s) * ray * (0.2 + 0.8 * fold);
+        const alpha = (0.15 + 0.49 * s ** 0.6) * ray * (0.2 + 0.8 * fold);
         ctx.globalAlpha = alpha * (1 - 0.85 * pink);
         ctx.drawImage(strips[0], 0, -h * (1 - 0.35 * s), 1.2, h * (1 - 0.35 * s));
         if (pink > 0.02) {
@@ -103,7 +104,7 @@ export function sky(canvas, stars, dst) {
     if (!canvas.isConnected) return;
     requestAnimationFrame(tick);
     if (still.matches || now - last < FRAME_MS) return;
-    s += (target - s) * (1 - Math.exp((last - now) / 1000));
+    s += (target - s) * (1 - Math.exp((last - now) / 400));
     last = now;
     draw(now / 1000);
   }

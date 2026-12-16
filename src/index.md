@@ -9,11 +9,12 @@ title: Andrew White
 <p>Data projects, with the results up front.</p>
 </div>
 <section class="weather" aria-label="Space weather">
-<p id="reading" aria-live="polite">Loading the latest reading…</p>
+<p id="reading">Loading the latest reading…</p>
 <p id="explain">The sky behind this page follows Dst, a measure of how disturbed Earth’s magnetic field is. The further below zero, the stronger the storm.</p>
-<div class="switch" role="group" aria-label="Choose what the sky shows">
-<button id="latest" aria-pressed="true" disabled>Latest reading</button>
-<button id="storm" aria-pressed="false" disabled>May 2024 storm</button>
+<div class="scale">
+<label for="dst">Drag to change the storm</label>
+<input id="dst" type="range" min="0" max="406" step="1" value="0" disabled>
+<div class="marks"><button id="latest" disabled>Latest</button><button id="storm" disabled>May 2024 peak</button></div>
 </div>
 </section>
 <svg class="hills" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path class="far" d="M0 92C140 40 250 62 380 84S640 30 800 58s260 48 400 4V160H0Z"/><path class="near" d="M0 128C180 84 330 132 520 122S860 84 1010 108s130 22 190 10V160H0Z"/></svg>
@@ -51,24 +52,37 @@ const peak = Math.min(...may.map((d) => d.observed));
 const setSky = sky($("aurora"), $("stars"), now.dst);
 const signed = (v) => `${v < 0 ? "−" : ""}${Math.abs(v)} nT`;
 
-function show(storm) {
-  $("latest").setAttribute("aria-pressed", !storm);
-  $("storm").setAttribute("aria-pressed", storm);
-  const dst = storm ? peak : now.dst;
+// The slider runs from 0 (left) to the May 2024 peak, or to the latest reading if that is ever deeper.
+const slider = $("dst");
+const depth = Math.max(0, -(now.dst ?? 0));
+slider.max = Math.max(-peak, depth);
+$("latest").parentElement.style.setProperty("--at", depth / slider.max);
+
+function show(dst, note) {
   const strong = document.createElement("strong");
   strong.textContent = dst == null ? "No reading" : `${signed(dst)}, ${level(dst)}`;
-  const time = document.createElement("span");
-  time.textContent = storm
-    ? "Dst at the storm’s peak, 11 May 2024, 02:00 UTC"
-    : dst == null ? "NOAA couldn’t be reached when this page was built" : `Dst on ${when.format(new Date(now.time))} UTC`;
-  $("reading").replaceChildren(strong, time);
+  const line = document.createElement("span");
+  line.textContent = note;
+  $("reading").replaceChildren(strong, line);
+  slider.value = -(dst ?? 0);
+  slider.setAttribute("aria-valuetext", strong.textContent);
   setSky(dst);
 }
 
-$("latest").onclick = () => show(false);
-$("storm").onclick = () => show(true);
-for (const id of ["latest", "storm"]) $(id).disabled = false;
-show(false);
+const showLatest = () => show(now.dst, now.dst == null
+  ? "NOAA couldn’t be reached when this page was built"
+  : `Latest Dst, ${when.format(new Date(now.time))} UTC`);
+const showPeak = () => show(peak, "May 2024 peak, 11 May, 02:00 UTC");
+
+slider.oninput = () => {
+  const dst = slider.value === "0" ? 0 : -slider.value;
+  if (dst === peak) showPeak();
+  else show(dst, "Your choice, not a reading");
+};
+$("latest").onclick = showLatest;
+$("storm").onclick = showPeak;
+for (const id of ["dst", "latest", "storm"]) $(id).disabled = false;
+showLatest();
 stormChart($("chart"), may);
 stormTable($("numbers"), may);
 ```

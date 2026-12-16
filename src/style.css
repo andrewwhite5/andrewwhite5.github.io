@@ -29,11 +29,23 @@ h1 { font-size: clamp(44px, 7vw, 88px); font-weight: 600; }
 #reading strong { display: block; font-size: 24px; line-height: 1.2; font-weight: 600; }
 #reading span, #explain { color: var(--dim); }
 #explain { margin-top: 10px; }
-.switch { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-button { font: inherit; font-weight: 500; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #5b6b64; background: transparent; color: var(--pale); cursor: pointer; }
-button:disabled { opacity: 0.55; cursor: default; }
-button:hover:enabled { border-color: var(--pale); }
-button[aria-pressed="true"] { background: var(--pale); border-color: var(--pale); color: var(--ink); }
+.scale { margin-top: 14px; --thumb: 24px; }
+.scale label { font-weight: 500; }
+input[type="range"] { appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #2c5a47, #58a878 25%, #a8509a 60%, #ec54aa); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #2c5a47, #58a878 25%, #a8509a 60%, #ec54aa); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: var(--thumb); margin-top: -8px; border-radius: 50%; border: 0; background: var(--pale); }
+input[type="range"]::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border-radius: 50%; border: 0; background: var(--pale); }
+.marks { position: relative; height: 44px; margin-top: -10px; }
+/* Each mark's tick sits where the thumb's center lands at that value. */
+button { position: absolute; top: 0; height: 44px; padding: 8px 0 0; border: 0; background: none; color: var(--pale); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.marks { --x: calc(var(--thumb) / 2 + var(--at, 0) * (100% - var(--thumb))); }
+.marks::before, .marks::after { content: ""; position: absolute; top: 0; width: 2px; height: 8px; margin-left: -1px; background: var(--dim); }
+.marks::before { left: var(--x); }
+.marks::after { right: calc(var(--thumb) / 2 - 1px); }
+#latest { left: min(var(--x) - 8px, 45%); }
+#storm { right: 0; }
+:disabled { opacity: 0.55; cursor: default; }
 .hills { position: absolute; left: 50%; bottom: -1px; width: 100vw; height: 150px; transform: translateX(-50%); z-index: -1; }
 .hills .far { fill: #12231f; }
 .hills .near { fill: var(--ground); }
