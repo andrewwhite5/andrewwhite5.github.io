@@ -10,7 +10,7 @@ export default {
   footer: "",
   style: "style.css",
   globalStylesheets: [
-    "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap"
+    "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap"
   ],
   // Keeps search engines away until the site is meant to be public.
   head: '<meta name="robots" content="noindex">'

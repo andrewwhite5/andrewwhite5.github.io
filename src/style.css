@@ -30,6 +30,7 @@ html[data-view="project"] .space { visibility: hidden; }
 #globe canvas:active { cursor: grabbing; }
 .front { position: absolute; left: max(5vw, 16px); top: clamp(28px, 7vh, 72px); pointer-events: none; }
 .front a { pointer-events: auto; }
+.front h1 { font: 400 clamp(62px, 8.75vw, 112px)/1 "Instrument Serif", Georgia, serif; letter-spacing: -0.02em; }
 .front > p { font-size: clamp(17px, 1.7vw, 21px); margin-top: 14px; max-width: 24em; text-wrap: balance; }
 nav { margin-top: 30px; }
 nav h2 { font-size: 17px; margin: 0 0 2px; color: var(--dim); letter-spacing: 0; }
@@ -124,7 +125,8 @@ footer { color: var(--dim); font-size: 14px; max-width: 78ch; padding-top: 28px;
 }
 
 @media (max-width: 700px) {
-  .front { right: 16px; }
+  .front { right: 16px; top: 28px; }
+  .front > p { margin-top: 8px; }
   /* The pointer already names the project here, so the list shows only on keyboard focus or without 3D. */
   body:not(.flat) .front nav:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .front nav { margin-top: 10px; }
