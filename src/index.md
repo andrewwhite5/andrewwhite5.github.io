@@ -6,7 +6,7 @@ title: Andrew White
 <header class="hero">
 <div class="intro">
 <h1>Andrew White</h1>
-<p>Data projects, with the results up front.</p>
+<p>Questions I couldn’t leave alone, answered with data.</p>
 </div>
 <section class="weather" aria-label="Space weather">
 <p id="reading">Loading the latest reading…</p>
