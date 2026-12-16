@@ -30,7 +30,7 @@ html[data-view="project"] .space { visibility: hidden; }
 #globe canvas:active { cursor: grabbing; }
 .front { position: absolute; left: max(5vw, 16px); top: clamp(28px, 7vh, 72px); pointer-events: none; }
 .front a { pointer-events: auto; }
-.front h1 { font: 400 clamp(62px, 8.75vw, 112px)/1 "Instrument Serif", Georgia, serif; letter-spacing: -0.02em; }
+.front h1 { font: 400 clamp(50px, 6.6vw, 84px)/1 "Instrument Serif", Georgia, serif; letter-spacing: -0.02em; }
 .front > p { font-size: clamp(17px, 1.7vw, 21px); margin-top: 14px; max-width: 24em; text-wrap: balance; }
 nav { margin-top: 30px; }
 nav h2 { font-size: 17px; margin: 0 0 2px; color: var(--dim); letter-spacing: 0; }
