@@ -17,7 +17,7 @@ title: Andrew White
 <div class="marks"><button id="latest" disabled>Latest</button><button id="storm" disabled>May 2024 peak</button></div>
 </div>
 </section>
-<svg class="hills" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true"><path class="far" d="M0 92C140 40 250 62 380 84S640 30 800 58s260 48 400 4V160H0Z"/><path class="near" d="M0 128C180 84 330 132 520 122S860 84 1010 108s130 22 190 10V160H0Z"/></svg>
+<svg class="trees" aria-hidden="true"><path class="far"/><path class="near"/></svg>
 </header>
 <main class="ground">
 <h2>Projects</h2>
@@ -41,12 +41,14 @@ title: Andrew White
 
 ```js
 import {sky, level} from "./components/sky.js";
+import {trees} from "./components/trees.js";
 import {stormChart, stormTable} from "./components/stormChart.js";
 
 const now = await FileAttachment("data/space-weather.json").json();
 const may = await FileAttachment("data/may-2024.json").json();
 
 const $ = (id) => document.getElementById(id);
+trees(document.querySelector(".trees"));
 const when = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC"});
 const peak = Math.min(...may.map((d) => d.observed));
 const setSky = sky($("aurora"), $("stars"), now.dst);

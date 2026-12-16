@@ -16,6 +16,7 @@ npm.cmd run build    # writes the finished site to dist/
 
 - `src/index.md`: the page and its text
 - `src/components/sky.js`: the aurora backdrop, driven by Dst
+- `src/components/trees.js`: the pine treetops below the sky
 - `src/components/stormChart.js`: the storm chart and its table
 - `src/data/space-weather.json.js`: gets the latest Dst from NOAA
 - `src/data/may-2024.json`: May 2024 observed Dst and the 2nd place model's t+1 forecast (mean of 5 seeds), exported from the geomag-storm-forecast repo

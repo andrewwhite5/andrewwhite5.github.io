@@ -46,9 +46,9 @@ button { position: absolute; top: 0; height: 44px; padding: 8px 0 0; border: 0; 
 #latest { left: min(var(--x) - 8px, 45%); }
 #storm { right: 0; }
 :disabled { opacity: 0.55; cursor: default; }
-.hills { position: absolute; left: 50%; bottom: -1px; width: 100vw; height: 150px; transform: translateX(-50%); z-index: -1; }
-.hills .far { fill: #12231f; }
-.hills .near { fill: var(--ground); }
+.trees { position: absolute; left: 50%; bottom: -1px; width: 100vw; height: 190px; transform: translateX(-50%); z-index: -1; }
+.trees .far { fill: #12231f; }
+.trees .near { fill: var(--ground); }
 
 .ground { background: var(--ground); padding: 8px max(5vw, 16px, calc((100vw - 1240px) / 2)) 40px; }
 h2 { font-size: 30px; font-weight: 600; margin-bottom: 20px; }
