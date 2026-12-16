@@ -21,8 +21,9 @@ a { color: inherit; text-underline-offset: 3px; }
 
 [hidden] { display: none !important; }
 html[data-view="space"] { overflow: hidden; }
-.space { position: fixed; inset: 0; overflow: hidden; background: radial-gradient(circle at 64% 50%, #0a1b1a, #050b0c 70%); }
+.space { position: fixed; inset: 0; overflow: hidden; background: radial-gradient(circle at 64% 50%, #0b1119, #05070b 70%); }
 html[data-view="project"] .space { visibility: hidden; }
+#spaceSlot .weather { background: rgb(11 15 23 / 0.72); }
 .front, #spaceSlot, .pointer { opacity: var(--text, 1); }
 #globe, #globe canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #globe canvas { opacity: 0; transition: opacity 0.8s; cursor: grab; touch-action: none; }
@@ -42,7 +43,7 @@ nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight
 .pointer:hover span { background: #fff; }
 .flat .pointer { display: none; }
 #haze { position: fixed; inset: 0; z-index: 5; opacity: 0; pointer-events: none; --storm: 0%;
-  background: radial-gradient(circle at 50% 60%, color-mix(in oklab, #b0589f var(--storm), #3f7f66), color-mix(in oklab, #3c1c4c var(--storm), #0c211d) 85%); }
+  background: radial-gradient(circle at 50% 60%, color-mix(in oklab, #8d4580 var(--storm), #1b4639), color-mix(in oklab, #2c1539 var(--storm), #081513) 85%); }
 .back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
 .projectTitle:focus { outline: none; }
 .projectTitle { font-size: clamp(38px, 5.2vw, 68px); max-width: 11em; }

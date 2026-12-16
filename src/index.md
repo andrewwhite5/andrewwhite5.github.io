@@ -132,7 +132,7 @@ async function go() {
   moving = true;
   const next = wanted(), first = view === null, flying = globe && !calm.matches && !first;
   if (next === "project") {
-    if (flying) await globe.fly(1, 2600, (near) => haze(Math.min(1, Math.max(0, (near - 0.62) / 0.33))));
+    if (flying) await globe.fly(1, 2600, (near) => haze(Math.min(1, Math.max(0, (near - 0.8) / 0.18))));
     else if (!first) await fade(0, 1, 250);
     swap(next);
     globe?.show(false, 1);
@@ -144,7 +144,7 @@ async function go() {
     if (!first) await fade(0, 1, flying ? 500 : 250);
     swap(next);
     globe?.show(true, flying ? 1 : 0);
-    if (flying) await globe.fly(0, 2600, (near) => haze(Math.min(1, Math.max(0, (near - 0.62) / 0.33))));
+    if (flying) await globe.fly(0, 2600, (near) => haze(Math.min(1, Math.max(0, (near - 0.8) / 0.18))));
     else if (!first) await fade(1, 0, 250);
   }
   view = next;
