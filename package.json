@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/framework.js preview",
-    "build": "node scripts/framework.js build"
+    "build": "node scripts/framework.js build",
+    "test": "node --test"
   },
   "dependencies": {
     "@observablehq/framework": "1.13.4",

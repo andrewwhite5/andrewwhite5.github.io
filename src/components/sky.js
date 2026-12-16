@@ -2,15 +2,9 @@
 // Storm colors and shapes are based on photos of 10-11 May 2024: magenta and violet above, soft green
 // lower down, and broad uneven rays that seem to lean toward a point overhead.
 // It draws a small canvas a few times a second and lets the browser scale it up, to stay light on the CPU.
-const W = 240, H = 135, FRAME_MS = 80;
-const FULL_STORM = 400; // the sky stops changing at -400 nT
+import {strength} from "./dst.js";
 
-export function level(dst) {
-  if (dst > -30) return "quiet";
-  if (dst > -50) return "weak storm";
-  if (dst > -100) return "moderate storm";
-  return "intense storm";
-}
+const W = 240, H = 135, FRAME_MS = 80;
 
 const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 const rgba = (c, a) => `rgba(${c.join(",")},${a})`;
@@ -36,10 +30,6 @@ export function sky(canvas, stars, dst) {
   const strips = [0, 1].map(() => Object.assign(document.createElement("canvas"), {width: 1, height: 64}));
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let target = strength(dst), s = target, last = 0;
-
-  function strength(v) {
-    return Math.min(1, Math.max(0, -(v ?? 0) / FULL_STORM));
-  }
 
   function paintStrip(strip, low, mid, top) {
     const g = strip.getContext("2d");

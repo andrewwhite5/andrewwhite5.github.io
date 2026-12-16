@@ -4,11 +4,11 @@ title: Andrew White
 
 <div class="space">
 <div id="globe" aria-hidden="true"></div>
-<a class="pointer" id="pointer" href="#geomagnetic-storms" tabindex="-1" aria-hidden="true"><span>Geomagnetic storm audit</span></a>
+<a class="pointer" id="pointer" tabindex="-1" aria-hidden="true"><span></span></a>
 <div class="front">
 <h1>Andrew White</h1>
 <p>Questions I couldn’t leave alone, answered with data.</p>
-<nav aria-label="Projects"><h2>Projects</h2><a href="#geomagnetic-storms">Geomagnetic storm audit</a></nav>
+<nav aria-label="Projects"><h2>Projects</h2><div id="projectLinks"></div></nav>
 </div>
 <div id="spaceSlot">
 <button id="reset" aria-label="Reset the globe" title="Reset the globe" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.6 10A8 8 0 1 1 4 14"/></svg></button>
@@ -29,7 +29,7 @@ title: Andrew White
 <header class="hero">
 <div class="intro">
 <a class="back" href="#">Back to Earth</a>
-<h1 class="projectTitle" tabindex="-1">Geomagnetic storm audit</h1>
+<h1 class="projectTitle" tabindex="-1"></h1>
 </div>
 <div id="groundSlot"></div>
 <svg class="trees" aria-hidden="true"><path class="far"/><path class="near"/></svg>
@@ -55,15 +55,23 @@ title: Andrew White
 </div>
 
 ```js
-import {sky, level} from "./components/sky.js";
+import {level, strength} from "./components/dst.js";
+import {sky} from "./components/sky.js";
 import {earth} from "./components/earth.js";
 import {trees} from "./components/trees.js";
 import {stormChart, stormTable} from "./components/stormChart.js";
+import {linkTo, projectAt, projects} from "./projects.js";
 
 const now = await FileAttachment("data/space-weather.json").json();
 const may = await FileAttachment("data/may-2024.json").json();
 
 const $ = (id) => document.getElementById(id);
+$("projectLinks").replaceChildren(...projects.map((project) =>
+  Object.assign(document.createElement("a"), {href: linkTo(project), textContent: project.name})));
+const [storms] = projects; // the project the aurora points to
+$("pointer").href = linkTo(storms);
+$("pointer").firstElementChild.textContent = storms.name;
+document.querySelector(".projectTitle").textContent = storms.name;
 trees(document.querySelector(".trees"));
 const when = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC"});
 const peak = Math.min(...may.map((d) => d.observed));
@@ -72,7 +80,7 @@ const globe = earth($("globe"), $("pointer"), {
   day: await FileAttachment("images/earth-day.jpg").url()
 }, now.dst);
 document.body.classList.toggle("flat", !globe);
-const hazeTint = (dst) => $("haze").style.setProperty("--storm", `${Math.min(100, Math.max(0, -(dst ?? 0) / 4))}%`);
+const hazeTint = (dst) => $("haze").style.setProperty("--storm", `${100 * strength(dst)}%`);
 const setSky = sky($("aurora"), $("stars"), now.dst);
 const signed = (v) => `${v < 0 ? "−" : ""}${Math.abs(v)} nT`;
 
@@ -114,7 +122,7 @@ stormTable($("numbers"), may);
 
 // Two views, chosen by the address: Earth, or one project. The haze hides the switch between them.
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const wanted = () => (location.hash === "#geomagnetic-storms" ? "project" : "space");
+const wanted = () => (projectAt(location.hash) ? "project" : "space");
 const haze = (v) => ($("haze").style.opacity = v);
 const fade = (from, to, ms) => new Promise((done) => {
   const move = $("haze").animate([{opacity: from}, {opacity: to}], {duration: ms, easing: "ease-in-out"});
@@ -126,7 +134,7 @@ function swap(view) {
   document.documentElement.dataset.view = view;
   $("project").hidden = space;
   $(space ? "spaceSlot" : "groundSlot").append(document.querySelector(".weather"));
-  document.title = space ? "Andrew White" : "Geomagnetic storm audit | Andrew White";
+  document.title = space ? "Andrew White" : `${storms.name} | Andrew White`;
   scrollTo(0, 0);
 }
 

@@ -4,10 +4,11 @@ import {
   AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, PerspectiveCamera,
   Points, Quaternion, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer
 } from "three";
+import {auroraEdge, strength} from "./dst.js";
+import {sunOver} from "./sun.js";
 
 const RAD = Math.PI / 180;
 const FRAME_MS = 32;
-const FULL_STORM = 400;
 
 const place = (lat, lon) => new Vector3(
   Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.sin(lat * RAD), -Math.cos(lat * RAD) * Math.sin(lon * RAD));
@@ -18,28 +19,7 @@ const HOME = {spin: -5, tilt: 6};
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (k) => k * k * (3 - 2 * k);
 
-// Magnetic latitude of the ring's edge nearest the equator. Storms use Yokoyama et al. (1998),
-// Dst = 60 - 3400 cos^6(latitude). Quiet days use the low 60s, in line with NOAA's Kp guide.
-export function auroraEdge(dst) {
-  const storm = Math.acos(((60 - Math.min(0, dst)) / 3400) ** (1 / 6)) / RAD;
-  const k = ease(clamp(-dst / 50, 0, 1));
-  return 63 + (storm - 63) * k;
-}
-
-// Where the sun is directly overhead, in degrees. Good to about half a degree, which is plenty for a globe.
-export function sunOver(date) {
-  const days = date / 864e5 - 10957.5; // since noon on 1 January 2000, UTC
-  const mean = 280.46 + 0.9856474 * days;
-  const orbit = (357.528 + 0.9856003 * days) * RAD;
-  const along = (mean + 1.915 * Math.sin(orbit) + 0.02 * Math.sin(2 * orbit)) * RAD;
-  const slant = (23.439 - 4e-7 * days) * RAD;
-  const ascension = Math.atan2(Math.cos(slant) * Math.sin(along), Math.cos(along)) / RAD;
-  const sidereal = 280.46062 + 360.98564737 * days;
-  const lon = (((ascension - sidereal) % 360) + 540) % 360;
-  return {lat: Math.asin(Math.sin(slant) * Math.sin(along)) / RAD, lon: (lon < 0 ? lon + 360 : lon) - 180};
-}
-
-const NOISE = `
+const SHADER = `
   float hash(vec3 p) { p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
   float noise(vec3 x) {
     vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -47,7 +27,9 @@ const NOISE = `
                mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
   }
   const vec3 GREEN = vec3(0.3, 0.85, 0.55);
-  const vec3 MAGENTA = vec3(0.95, 0.2, 0.62);`;
+  const vec3 MAGENTA = vec3(0.95, 0.2, 0.62);
+  // From 0 at night to 1 in daylight, through a band of twilight. Takes the sine of the sun's height.
+  float dayness(float height) { return smoothstep(-0.12, 0.16, height); }`;
 
 // Resolves to null if the browser can't draw 3D. The page then shows its plain list of projects.
 export function earth(box, pointer, images, startDst) {
@@ -85,11 +67,11 @@ export function earth(box, pointer, images, startDst) {
       void main() { vUv = uv; n = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0);
         seen = normalize(-p.xyz); facing = normalize(normalMatrix * normal); gl_Position = projectionMatrix * p; }`,
     fragmentShader: `uniform sampler2D map, dayMap; uniform float time, edge, storm, daylight; uniform vec3 pole, sun;
-      varying vec2 vUv; varying vec3 n; varying vec3 seen; varying vec3 facing; ${NOISE}
+      varying vec2 vUv; varying vec3 n; varying vec3 seen; varying vec3 facing; ${SHADER}
       void main() {
         vec3 ground = texture2D(map, vUv).rgb;
         float height = dot(n, sun);
-        float day = smoothstep(-0.12, 0.16, height) * daylight;
+        float day = dayness(height) * daylight;
         // NASA's colors are muted and cooled a little, to sit with the rest of the page.
         vec3 lit = texture2D(dayMap, vUv).rgb;
         lit = mix(vec3(dot(lit, vec3(0.3, 0.55, 0.15))), lit, 0.5) * vec3(0.92, 0.98, 1.06) * (0.3 + 0.95 * max(height, 0.0));
@@ -133,7 +115,7 @@ export function earth(box, pointer, images, startDst) {
       uniforms: {...shared, south: {value: south}, rowAt: {value: rowAt}, a: {value: side}, b: {value: POLE.clone().cross(side)}},
       transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
       vertexShader: `attribute vec2 at; uniform vec3 pole, a, b; uniform float time, edge, storm, south, rowAt;
-        varying float high; varying vec3 n; ${NOISE}
+        varying float high; varying vec3 n; ${SHADER}
         void main() {
           vec3 flat_ = a * cos(at.x) + b * sin(at.x);
           float lat = edge + (5.0 + 11.0 * storm) * rowAt + 3.0 * (noise(flat_ * 4.0 + time * 0.04 + rowAt * 9.0) - 0.5)
@@ -142,12 +124,12 @@ export function earth(box, pointer, images, startDst) {
           high = at.y;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(n * (1.003 + high * (0.035 + 0.075 * storm)), 1.0);
         }`,
-      fragmentShader: `uniform float time, storm, daylight; uniform vec3 sun; varying float high; varying vec3 n; ${NOISE}
+      fragmentShader: `uniform float time, storm, daylight; uniform vec3 sun; varying float high; varying vec3 n; ${SHADER}
         void main() {
           float rays = noise(n * 70.0 + time * 0.12) * (0.35 + noise(n * 9.0 - time * 0.07));
           float fade = smoothstep(0.0, 0.2, high) * pow(1.0 - high, 1.6);
           vec3 tint = mix(GREEN, MAGENTA, clamp(high * 1.4 + storm * 0.55 - 0.25, 0.0, 1.0) * min(1.0, storm * 2.2));
-          gl_FragColor = vec4(tint, rays * fade * (0.5 + 0.25 * storm) * (1.0 - 0.6 * daylight * smoothstep(-0.12, 0.16, dot(n, sun))));
+          gl_FragColor = vec4(tint, rays * fade * (0.5 + 0.25 * storm) * (1.0 - 0.6 * daylight * dayness(dot(n, sun))));
           #include <colorspace_fragment>
         }`
     }));
@@ -263,7 +245,7 @@ export function earth(box, pointer, images, startDst) {
     // A big storm's ring sits south of the landing spot, so on the way down it moves north to stay in view.
     const edge = auroraEdge(shown);
     shared.edge.value = edge + (63 - edge) * ease(clamp(near / 0.6, 0, 1));
-    shared.storm.value = clamp(-shown / FULL_STORM, 0, 1) ** 0.8;
+    shared.storm.value = strength(shown) ** 0.8;
     const over = sunOver(Date.now());
     shared.sun.value.copy(place(over.lat, over.lon));
     shared.daylight.value = 1 - ease(clamp(near / 0.5, 0, 1)); // night falls on the way down, to match the project's sky

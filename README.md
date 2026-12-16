@@ -8,6 +8,7 @@ Andrew White's project hub, built with [Observable Framework](https://observable
 npm.cmd install
 npm.cmd run dev      # live preview at http://127.0.0.1:3000, on this PC only
 npm.cmd run build    # writes the finished site to dist/
+npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading and project links
 ```
 
 `scripts/framework.js` turns off Framework's usage reporting and fetches a fresh space weather reading on every start or build.
@@ -15,13 +16,16 @@ npm.cmd run build    # writes the finished site to dist/
 ## What's where
 
 - `src/index.md`: the page, its text, and the move between the two views (Earth, and one project at `#geomagnetic-storms`)
+- `src/projects.js`: the list of projects, which their links, labels and titles come from
 - `src/components/earth.js`: the 3D Earth, the aurora ring and the zoom, using three.js
 - `src/images/earth-night.jpg`: NASA Earth Observatory's Black Marble 2016, shrunk to 4096 by 2048
 - `src/images/earth-day.jpg`: NASA's Blue Marble Next Generation for December 2004, shrunk to 4096 by 2048
+- `src/components/dst.js`: storm levels, storm strength and how far the aurora reaches for a given Dst
+- `src/components/sun.js`: where the sun is overhead at a given time
 - `src/components/sky.js`: the aurora backdrop, driven by Dst
 - `src/components/trees.js`: the pine treetops below the sky
 - `src/components/stormChart.js`: the storm chart and its table
-- `src/data/space-weather.json.js`: gets the latest Dst from NOAA
+- `src/data/space-weather.json.js`: saves the latest Dst when the site is built, using `latest-dst.js` to get it from NOAA
 - `src/data/may-2024.json`: May 2024 observed Dst and the 2nd place model's t+1 forecast (mean of 5 seeds), exported from the geomag-storm-forecast repo
 
 ## Before publishing
