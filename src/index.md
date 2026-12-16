@@ -11,6 +11,7 @@ title: Andrew White
 <nav aria-label="Projects"><h2>Projects</h2><a href="#geomagnetic-storms">Geomagnetic storm audit</a></nav>
 </div>
 <div id="spaceSlot">
+<button id="reset" hidden>Reset the globe</button>
 <section class="weather" aria-label="Space weather">
 <p id="reading">Loading the latest reading…</p>
 <p id="explain">The aurora here follows Dst, a measure of how disturbed Earth’s magnetic field is. The further below zero, the stronger the storm.</p>
@@ -126,25 +127,35 @@ function swap(view) {
   scrollTo(0, 0);
 }
 
+// The views swap at 0.72 of the way down, before the globe gets close enough to look bare.
+const SWAP = 0.72;
+const cover = (near) => haze(Math.min(1, Math.max(0, (near - 0.5) / (SWAP - 0.5))));
+if (globe) globe.onTurn = () => ($("reset").hidden = false);
+$("reset").onclick = () => {
+  globe.reset();
+  $("reset").hidden = true;
+};
+
 let view = null, moving = false;
 async function go() {
   if (moving || wanted() === view) return;
   moving = true;
   const next = wanted(), first = view === null, flying = globe && !calm.matches && !first;
   if (next === "project") {
-    if (flying) await globe.fly(1, 2600, (near) => haze(Math.min(1, Math.max(0, (near - 0.8) / 0.18))));
+    if (flying) await globe.fly(1, 2600, (near) => (cover(near), near >= SWAP));
     else if (!first) await fade(0, 1, 250);
     swap(next);
     globe?.show(false, 1);
     if (!first) {
       document.querySelector(".projectTitle").focus({preventScroll: true});
-      await fade(1, 0, flying ? 1100 : 250);
+      await fade(1, 0, flying ? 800 : 250);
     }
   } else {
     if (!first) await fade(0, 1, flying ? 500 : 250);
     swap(next);
-    globe?.show(true, flying ? 1 : 0);
-    if (flying) await globe.fly(0, 2600, (near) => haze(Math.min(1, Math.max(0, (near - 0.8) / 0.18))));
+    globe?.show(true, flying ? SWAP : 0);
+    $("reset").hidden = true;
+    if (flying) await globe.fly(0, 2300, (near) => void cover(near));
     else if (!first) await fade(1, 0, 250);
   }
   view = next;

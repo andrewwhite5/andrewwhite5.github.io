@@ -14,6 +14,7 @@ const place = (lat, lon) => new Vector3(
 const POLE = place(80.85, -72.76); // geomagnetic north pole, 2025
 // The zoom lands in northern Canada, gliding in from the south. Spin and tilt are how the globe is turned for it.
 const LANDING = {lat: 58, spin: 10, tilt: 38};
+const HOME = {spin: -5, tilt: 38};
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (k) => k * k * (3 - 2 * k);
 
@@ -23,6 +24,19 @@ export function auroraEdge(dst) {
   const storm = Math.acos(((60 - Math.min(0, dst)) / 3400) ** (1 / 6)) / RAD;
   const k = ease(clamp(-dst / 50, 0, 1));
   return 63 + (storm - 63) * k;
+}
+
+// Where the sun is directly overhead, in degrees. Good to about half a degree, which is plenty for a globe.
+export function sunOver(date) {
+  const days = date / 864e5 - 10957.5; // since noon on 1 January 2000, UTC
+  const mean = 280.46 + 0.9856474 * days;
+  const orbit = (357.528 + 0.9856003 * days) * RAD;
+  const along = (mean + 1.915 * Math.sin(orbit) + 0.02 * Math.sin(2 * orbit)) * RAD;
+  const slant = (23.439 - 4e-7 * days) * RAD;
+  const ascension = Math.atan2(Math.cos(slant) * Math.sin(along), Math.cos(along)) / RAD;
+  const sidereal = 280.46062 + 360.98564737 * days;
+  const lon = (((ascension - sidereal) % 360) + 540) % 360;
+  return {lat: Math.asin(Math.sin(slant) * Math.sin(along)) / RAD, lon: (lon < 0 ? lon + 360 : lon) - 180};
 }
 
 const NOISE = `
@@ -51,7 +65,8 @@ export function earth(box, pointer, imageUrl, startDst) {
     return {signal: c.signal, abort: () => c.abort()};
   })();
 
-  const shared = {time: {value: 0}, edge: {value: 63}, storm: {value: 0}, pole: {value: POLE}};
+  const shared = {time: {value: 0}, edge: {value: 63}, storm: {value: 0}, pole: {value: POLE},
+    sun: {value: new Vector3()}, daylight: {value: 1}};
   const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1, 0.005, 60);
   const globe = new Group();
@@ -65,12 +80,18 @@ export function earth(box, pointer, imageUrl, startDst) {
     vertexShader: `varying vec2 vUv; varying vec3 n; varying vec3 seen; varying vec3 facing;
       void main() { vUv = uv; n = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0);
         seen = normalize(-p.xyz); facing = normalize(normalMatrix * normal); gl_Position = projectionMatrix * p; }`,
-    fragmentShader: `uniform sampler2D map; uniform float time, edge, storm; uniform vec3 pole;
+    fragmentShader: `uniform sampler2D map; uniform float time, edge, storm, daylight; uniform vec3 pole, sun;
       varying vec2 vUv; varying vec3 n; varying vec3 seen; varying vec3 facing; ${NOISE}
       void main() {
         vec3 ground = texture2D(map, vUv).rgb;
+        float height = dot(n, sun);
+        float day = smoothstep(-0.12, 0.16, height) * daylight;
+        float land = dot(ground, vec3(0.3, 0.5, 0.2));
+        // The night photo can't tell dark land from sea, so the day side is a plain lit tone until there is a day photo.
+        vec3 lit = (vec3(0.045, 0.085, 0.14) + min(land, 0.05) * vec3(2.2, 2.1, 1.8)) * (0.35 + 0.9 * max(height, 0.0));
         float lights = smoothstep(0.0, 0.08, ground.r - ground.b);
         ground = mix(vec3(dot(ground, vec3(0.3, 0.5, 0.2))) * vec3(0.85, 0.95, 1.1), ground, lights) * mix(vec3(1.7), vec3(1.7, 1.2, 0.62), lights) + vec3(0.0035, 0.006, 0.011);
+        ground = mix(ground, lit, day);
         float lat = degrees(asin(clamp(abs(dot(n, pole)), 0.0, 1.0)));
         float wide = 5.0 + 11.0 * storm;
         float wave = 3.0 * (noise(n * 5.0 + time * 0.03) - 0.5);
@@ -81,7 +102,7 @@ export function earth(box, pointer, imageUrl, startDst) {
         float folds = 0.3 + 1.5 * noise(ring * 42.0 + time * 0.08) * (0.3 + noise(ring * 7.0 - time * 0.05));
         vec3 tint = mix(GREEN, MAGENTA, clamp(storm * 1.25 * (1.0 - d) * (0.4 + noise(n * 6.0 + 9.0)), 0.0, 1.0));
         float rim = pow(1.0 - max(dot(seen, facing), 0.0), 3.0);
-        vec3 c = ground + tint * band * folds * (0.15 + 0.57 * storm) + vec3(0.04, 0.075, 0.13) * rim;
+        vec3 c = ground + tint * band * folds * (0.15 + 0.57 * storm) * (1.0 - 0.6 * day) + vec3(0.04, 0.075, 0.13) * rim * (1.0 + 2.0 * day);
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`
@@ -117,12 +138,12 @@ export function earth(box, pointer, imageUrl, startDst) {
           high = at.y;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(n * (1.003 + high * (0.035 + 0.075 * storm)), 1.0);
         }`,
-      fragmentShader: `uniform float time, storm; varying float high; varying vec3 n; ${NOISE}
+      fragmentShader: `uniform float time, storm, daylight; uniform vec3 sun; varying float high; varying vec3 n; ${NOISE}
         void main() {
           float rays = noise(n * 70.0 + time * 0.12) * (0.35 + noise(n * 9.0 - time * 0.07));
           float fade = smoothstep(0.0, 0.2, high) * pow(1.0 - high, 1.6);
           vec3 tint = mix(GREEN, MAGENTA, clamp(high * 1.4 + storm * 0.55 - 0.25, 0.0, 1.0) * min(1.0, storm * 2.2));
-          gl_FragColor = vec4(tint, rays * fade * (0.5 + 0.25 * storm));
+          gl_FragColor = vec4(tint, rays * fade * (0.5 + 0.25 * storm) * (1.0 - 0.6 * daylight * smoothstep(-0.12, 0.16, dot(n, sun))));
           #include <colorspace_fragment>
         }`
     }));
@@ -130,14 +151,15 @@ export function earth(box, pointer, imageUrl, startDst) {
     globe.add(curtain);
   }
 
+  const sunward = {value: new Vector3()};
   const air = {value: 1}; // the glow around the planet, which thins out on the way down
   scene.add(new Mesh(new SphereGeometry(1.22, 64, 48), new ShaderMaterial({
-    uniforms: {air},
+    uniforms: {air, sunward},
     side: BackSide, transparent: true, depthWrite: false, blending: AdditiveBlending,
     vertexShader: `varying vec3 w; void main() { w = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }`,
-    fragmentShader: `uniform float air; varying vec3 w; void main() {
+    fragmentShader: `uniform float air; uniform vec3 sunward; varying vec3 w; void main() {
       float miss = length(cross(cameraPosition, normalize(w - cameraPosition)));
-      gl_FragColor = vec4(0.34, 0.56, 0.86, air * 0.2 * pow(smoothstep(1.16, 1.0, miss), 3.0)); }`
+      gl_FragColor = vec4(0.34, 0.56, 0.86, air * mix(0.14, 0.34, smoothstep(-0.3, 0.5, dot(normalize(w), sunward))) * pow(smoothstep(1.16, 1.0, miss), 3.0)); }`
   })));
 
   const starAt = [], starColor = [];
@@ -158,7 +180,8 @@ export function earth(box, pointer, imageUrl, startDst) {
   })));
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let spin = -5, tilt = LANDING.tilt, far = 3.7, dst = startDst ?? 0, shown = dst;
+  let {spin, tilt} = HOME, righting = null;
+  let far = 3.7, dst = startDst ?? 0, shown = dst;
   let active = false, dragging = null, idleUntil = 0, last = 0, near = 0, flight = null;
   const spinTurn = new Quaternion(), tiltTurn = new Quaternion();
   const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 1);
@@ -196,6 +219,7 @@ export function earth(box, pointer, imageUrl, startDst) {
     tiltTurn.setFromAxisAngle(X, (tilt + (LANDING.tilt - tilt) * turned) * RAD);
     globe.quaternion.multiplyQuaternions(tiltTurn, spinTurn);
     globe.updateMatrixWorld();
+    sunward.value.copy(shared.sun.value).applyQuaternion(globe.quaternion);
     const spot = anchor();
 
     // One continuous glide: the distance to the landing spot shrinks steadily while the path flattens out.
@@ -226,6 +250,9 @@ export function earth(box, pointer, imageUrl, startDst) {
     const edge = auroraEdge(shown);
     shared.edge.value = edge + (63 - edge) * ease(clamp(near / 0.6, 0, 1));
     shared.storm.value = clamp(-shown / FULL_STORM, 0, 1) ** 0.8;
+    const over = sunOver(Date.now());
+    shared.sun.value.copy(place(over.lat, over.lon));
+    shared.daylight.value = 1 - ease(clamp(near / 0.5, 0, 1)); // night falls on the way down, to match the project's sky
     pose();
     renderer.render(scene, camera);
   }
@@ -241,12 +268,17 @@ export function earth(box, pointer, imageUrl, startDst) {
       flight.begun ??= now;
       const k = clamp((now - flight.begun) / flight.ms, 0, 1);
       near = flight.from + (flight.to - flight.from) * ease(k);
-      flight.onStep(near);
-      if (k === 1) {
+      if (flight.onStep(near) || k === 1) {
         const {done} = flight;
         flight = null;
         done();
       }
+    } else if (righting) {
+      righting.begun ??= now;
+      const k = still.matches ? 1 : ease(clamp((now - righting.begun) / 900, 0, 1));
+      spin = righting.spin + righting.away * k;
+      tilt = righting.tilt + (HOME.tilt - righting.tilt) * k;
+      if (k === 1) righting = null;
     } else if (!dragging && !still.matches && now > idleUntil) {
       spin += step * 1.6;
     }
@@ -255,6 +287,7 @@ export function earth(box, pointer, imageUrl, startDst) {
 
   canvas.addEventListener("pointerdown", (e) => {
     if (flight) return;
+    righting = null;
     dragging = {x: e.clientX, y: e.clientY};
     canvas.setPointerCapture(e.pointerId);
   });
@@ -264,6 +297,7 @@ export function earth(box, pointer, imageUrl, startDst) {
     spin += (e.clientX - dragging.x) * scale;
     tilt = clamp(tilt + (e.clientY - dragging.y) * scale, 5, 72);
     dragging = {x: e.clientX, y: e.clientY};
+    api.onTurn?.();
   });
   for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, () => {
     dragging = null;
@@ -279,10 +313,17 @@ export function earth(box, pointer, imageUrl, startDst) {
     show(on, at = near) {
       active = on;
       near = at;
-      if (at === 1) ({spin, tilt} = LANDING); // come back out over the same place
+      righting = null;
+      if (at > 0) ({spin, tilt} = LANDING); // come back out over the same place
       if (on) resize();
     },
-    // Moves the camera to 1 (at the aurora) or 0 (out in space), calling onStep with the position.
+    // Turns the globe back to how it started.
+    reset() {
+      righting = {spin, tilt, away: ((HOME.spin - spin) % 360 + 540) % 360 - 180};
+      idleUntil = performance.now() + 2500;
+    },
+    // Moves the camera toward 1 (at the aurora) or 0 (out in space), calling onStep with the position.
+    // The trip ends early if onStep returns true.
     fly: (to, ms, onStep) => new Promise((done) => {
       // Allow a little longer when the globe has further to turn.
       const away = Math.abs(((LANDING.spin - spin) % 360 + 540) % 360 - 180);
