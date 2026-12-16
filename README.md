@@ -14,7 +14,9 @@ npm.cmd run build    # writes the finished site to dist/
 
 ## What's where
 
-- `src/index.md`: the page and its text
+- `src/index.md`: the page, its text, and the move between the two views (Earth, and one project at `#geomagnetic-storms`)
+- `src/components/earth.js`: the 3D Earth, the aurora ring and the zoom, using three.js
+- `src/images/earth-night.jpg`: NASA Earth Observatory's Black Marble 2016, shrunk to 4096 by 2048
 - `src/components/sky.js`: the aurora backdrop, driven by Dst
 - `src/components/trees.js`: the pine treetops below the sky
 - `src/components/stormChart.js`: the storm chart and its table

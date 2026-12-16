@@ -106,7 +106,7 @@ export function sky(canvas, stars, dst) {
   function tick(now) {
     if (signal.aborted || !canvas.isConnected) return;
     requestAnimationFrame(tick);
-    if (still.matches || now - last < FRAME_MS) return;
+    if (still.matches || now - last < FRAME_MS || !canvas.clientWidth) return; // no size means hidden
     s += (target - s) * (1 - Math.exp((last - now) / 400));
     last = now;
     draw(now / 1000);

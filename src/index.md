@@ -2,25 +2,38 @@
 title: Andrew White
 ---
 
-<div class="sky" aria-hidden="true"><canvas id="stars"></canvas><canvas id="aurora"></canvas></div>
-<header class="hero">
-<div class="intro">
+<div class="space">
+<div id="globe" aria-hidden="true"></div>
+<a class="pointer" id="pointer" href="#geomagnetic-storms" tabindex="-1" aria-hidden="true"><span>Geomagnetic storm audit</span></a>
+<div class="front">
 <h1>Andrew White</h1>
 <p>Questions I couldn’t leave alone, answered with data.</p>
+<nav aria-label="Projects"><h2>Projects</h2><a href="#geomagnetic-storms">Geomagnetic storm audit</a></nav>
 </div>
+<div id="spaceSlot">
 <section class="weather" aria-label="Space weather">
 <p id="reading">Loading the latest reading…</p>
-<p id="explain">The sky behind this page follows Dst, a measure of how disturbed Earth’s magnetic field is. The further below zero, the stronger the storm.</p>
+<p id="explain">The aurora here follows Dst, a measure of how disturbed Earth’s magnetic field is. The further below zero, the stronger the storm.</p>
 <div class="scale">
 <label for="dst">Drag to change the storm</label>
 <input id="dst" type="range" min="0" max="406" step="1" value="0" disabled>
 <div class="marks"><button id="latest" disabled>Latest</button><button id="storm" disabled>May 2024 peak</button></div>
 </div>
 </section>
+</div>
+</div>
+<div id="haze" aria-hidden="true"></div>
+<div id="project" hidden>
+<div class="sky" aria-hidden="true"><canvas id="stars"></canvas><canvas id="aurora"></canvas></div>
+<header class="hero">
+<div class="intro">
+<a class="back" href="#">Back to Earth</a>
+<h1 class="projectTitle" tabindex="-1">Geomagnetic storm audit</h1>
+</div>
+<div id="groundSlot"></div>
 <svg class="trees" aria-hidden="true"><path class="far"/><path class="near"/></svg>
 </header>
 <main class="ground">
-<h2>Projects</h2>
 <article class="card">
 <div class="finding">
 <h3>A prize-winning storm model fell 55 nT short of the May 2024 peak</h3>
@@ -35,12 +48,14 @@ title: Andrew White
 </figure>
 </article>
 <footer>
-<p>Dst comes from the <a href="https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html">WDC for Geomagnetism, Kyoto</a>. The latest reading is taken from <a href="https://services.swpc.noaa.gov/products/kyoto-dst.json">NOAA’s copy of the Kyoto feed</a>, and the May 2024 values are provisional. The forecast line is the average of five training runs.</p>
+<p>Dst comes from the <a href="https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html">WDC for Geomagnetism, Kyoto</a>. The latest reading is taken from <a href="https://services.swpc.noaa.gov/products/kyoto-dst.json">NOAA’s copy of the Kyoto feed</a>, and the May 2024 values are provisional. The forecast line is the average of five training runs. The night-time Earth is from <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">NASA Earth Observatory</a>.</p>
 </footer>
 </main>
+</div>
 
 ```js
 import {sky, level} from "./components/sky.js";
+import {earth} from "./components/earth.js";
 import {trees} from "./components/trees.js";
 import {stormChart, stormTable} from "./components/stormChart.js";
 
@@ -51,6 +66,9 @@ const $ = (id) => document.getElementById(id);
 trees(document.querySelector(".trees"));
 const when = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC"});
 const peak = Math.min(...may.map((d) => d.observed));
+const globe = earth($("globe"), $("pointer"), await FileAttachment("images/earth-night.jpg").url(), now.dst);
+document.body.classList.toggle("flat", !globe);
+const hazeTint = (dst) => $("haze").style.setProperty("--storm", `${Math.min(100, Math.max(0, -(dst ?? 0) / 4))}%`);
 const setSky = sky($("aurora"), $("stars"), now.dst);
 const signed = (v) => `${v < 0 ? "−" : ""}${Math.abs(v)} nT`;
 
@@ -69,6 +87,8 @@ function show(dst, note) {
   slider.value = -(dst ?? 0);
   slider.setAttribute("aria-valuetext", strong.textContent);
   setSky(dst);
+  globe?.setDst(dst);
+  hazeTint(dst);
 }
 
 const showLatest = () => show(now.dst, now.dst == null
@@ -87,4 +107,52 @@ for (const id of ["dst", "latest", "storm"]) $(id).disabled = false;
 showLatest();
 stormChart($("chart"), may);
 stormTable($("numbers"), may);
+
+// Two views, chosen by the address: Earth, or one project. The haze hides the switch between them.
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const wanted = () => (location.hash === "#geomagnetic-storms" ? "project" : "space");
+const haze = (v) => ($("haze").style.opacity = v);
+const fade = (from, to, ms) => new Promise((done) => {
+  const move = $("haze").animate([{opacity: from}, {opacity: to}], {duration: ms, easing: "ease-in-out"});
+  move.onfinish = () => (haze(to), done());
+});
+
+function swap(view) {
+  const space = view === "space";
+  document.documentElement.dataset.view = view;
+  $("project").hidden = space;
+  $(space ? "spaceSlot" : "groundSlot").append(document.querySelector(".weather"));
+  document.title = space ? "Andrew White" : "Geomagnetic storm audit | Andrew White";
+  scrollTo(0, 0);
+}
+
+let view = null, moving = false;
+async function go() {
+  if (moving || wanted() === view) return;
+  moving = true;
+  const next = wanted(), first = view === null, flying = globe && !calm.matches && !first;
+  if (next === "project") {
+    if (flying) await globe.fly(1, 2600, (near) => haze(Math.min(1, Math.max(0, (near - 0.62) / 0.33))));
+    else if (!first) await fade(0, 1, 250);
+    swap(next);
+    globe?.show(false, 1);
+    if (!first) {
+      document.querySelector(".projectTitle").focus({preventScroll: true});
+      await fade(1, 0, flying ? 1100 : 250);
+    }
+  } else {
+    if (!first) await fade(0, 1, flying ? 500 : 250);
+    swap(next);
+    globe?.show(true, flying ? 1 : 0);
+    if (flying) await globe.fly(0, 2600, (near) => haze(Math.min(1, Math.max(0, (near - 0.62) / 0.33))));
+    else if (!first) await fade(1, 0, 250);
+  }
+  view = next;
+  moving = false;
+  go(); // in case the address changed again during the move
+}
+window.leaving?.abort();
+window.leaving = new AbortController();
+addEventListener("hashchange", go, {signal: window.leaving.signal});
+go();
 ```
