@@ -1,4 +1,6 @@
-// The backdrop: an aurora whose strength and color follow the Dst index.
+// The backdrop: an aurora whose strength and color follow the Dst index. It is an illustration, not a simulation.
+// Storm colors and shapes are based on photos of 10-11 May 2024: magenta and violet above, soft green
+// lower down, and broad uneven rays that seem to lean toward a point overhead.
 // It draws a small canvas a few times a second and lets the browser scale it up, to stay light on the CPU.
 const W = 240, H = 135, FRAME_MS = 80;
 
@@ -12,13 +14,22 @@ export function level(dst) {
 const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 const rgba = (c, a) => `rgba(${c.join(",")},${a})`;
 
+// Smooth, uneven noise from 0 to 1, so the rays don't repeat like a pattern.
+const hash = (n) => {
+  const v = Math.sin(n * 127.1) * 43758.5453;
+  return v - Math.floor(v);
+};
+const noise = (x) => {
+  const i = Math.floor(x), f = x - i;
+  return hash(i) + (hash(i + 1) - hash(i)) * f * f * (3 - 2 * f);
+};
+
 export function sky(canvas, stars, dst) {
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext("2d");
-  const strip = document.createElement("canvas");
-  strip.width = 1;
-  strip.height = 64;
+  // Two kinds of ray: mostly green, and the tall magenta ones that storms add.
+  const strips = [0, 1].map(() => Object.assign(document.createElement("canvas"), {width: 1, height: 64}));
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let target = strength(dst), s = target, last = 0;
 
@@ -26,14 +37,13 @@ export function sky(canvas, stars, dst) {
     return Math.min(1, Math.max(0, -(v ?? 0) / 260));
   }
 
-  function paintStrip() {
+  function paintStrip(strip, low, mid, top) {
     const g = strip.getContext("2d");
-    const top = mix([60, 120, 150], [214, 28, 62], Math.min(1, s * 1.5));
-    const low = mix([96, 214, 150], [255, 120, 96], s * 0.8);
     const fill = g.createLinearGradient(0, 0, 0, 64);
     fill.addColorStop(0, rgba(top, 0));
-    fill.addColorStop(0.45, rgba(top, 0.45));
-    fill.addColorStop(0.86, rgba(low, 0.9));
+    fill.addColorStop(0.35, rgba(top, 0.4));
+    fill.addColorStop(0.65, rgba(mid, 0.75));
+    fill.addColorStop(0.88, rgba(low, 0.7));
     fill.addColorStop(1, rgba(low, 0));
     g.clearRect(0, 0, 1, 64);
     g.fillStyle = fill;
@@ -41,24 +51,37 @@ export function sky(canvas, stars, dst) {
   }
 
   function draw(t) {
-    paintStrip();
+    const green = mix([96, 214, 150], [112, 220, 128], s);
+    paintStrip(strips[0], green, mix([80, 180, 150], [130, 190, 140], s), mix([60, 120, 150], [150, 70, 150], s));
+    paintStrip(strips[1], [104, 176, 112], [236, 84, 170], [126, 44, 150]);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const glow = ctx.createLinearGradient(0, 0, 0, H);
-    glow.addColorStop(0, `rgba(150,16,48,${0.5 * s})`);
-    glow.addColorStop(1, `rgba(220,60,60,${0.18 * s})`);
+    glow.addColorStop(0, `rgba(74,24,96,${0.6 * s})`);
+    glow.addColorStop(0.45, `rgba(128,36,96,${0.5 * s})`);
+    glow.addColorStop(0.8, `rgba(48,120,72,${0.6 * s})`);
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
     for (let c = 0; c < 3; c++) {
-      const base = H * (0.66 + 0.07 * c + 0.1 * s);
-      const tall = H * (0.3 + 0.45 * s) * (1 - 0.14 * c);
-      for (let x = 0; x < W; x++) {
+      const base = H * (0.66 + 0.07 * c + 0.12 * s);
+      const tall = H * (0.3 + 0.62 * s) * (1 - 0.14 * c);
+      for (let x = -40; x < W + 40; x++) {
         const u = x / W;
-        const y = base + 9 * Math.sin(u * 5 + c * 2.1 + t * 0.11) + 5 * Math.sin(u * 13 - t * 0.17 + c);
-        const ray = 0.55 + 0.25 * Math.sin(u * 46 + c * 9 + t * 0.5) + 0.2 * Math.sin(u * 91 - t * 0.33);
-        const fold = 0.5 + 0.5 * Math.sin(u * 6.5 + c * 1.9 - t * 0.09);
-        const h = tall * (0.7 + 0.3 * ray);
-        ctx.globalAlpha = (0.3 + 0.5 * s) * ray * (0.25 + 0.75 * fold);
-        ctx.drawImage(strip, x, y - h, 1, h);
+        const y = base + 9 * Math.sin(u * 5 + c * 2.1 + t * 0.11) + 10 * (noise(u * 7 + c * 31 - t * 0.06) - 0.5);
+        const ray = 0.35 + 0.4 * noise(u * 17 + c * 57 + t * 0.12) + 0.25 * noise(u * 48 + c * 83 - t * 0.2);
+        const fold = noise(u * 3.4 + c * 19 - t * 0.05);
+        const h = tall * (0.55 + 0.45 * ray);
+        const pink = s * Math.min(1, Math.max(0, 1.9 * noise(u * 4.2 + c * 43 + t * 0.04) - 0.4));
+        // Lean each ray toward a point above the screen.
+        const lean = (s * (x - W * 0.56)) / (H * 1.9);
+        ctx.setTransform(1, 0, lean, 1, x, y);
+        const alpha = (0.34 + 0.3 * s) * ray * (0.2 + 0.8 * fold);
+        ctx.globalAlpha = alpha * (1 - 0.85 * pink);
+        ctx.drawImage(strips[0], 0, -h * (1 - 0.35 * s), 1.2, h * (1 - 0.35 * s));
+        if (pink > 0.02) {
+          ctx.globalAlpha = alpha * pink;
+          ctx.drawImage(strips[1], 0, -h * 1.15, 1.2, h * 1.15);
+        }
       }
     }
     ctx.globalAlpha = 1;
@@ -80,8 +103,8 @@ export function sky(canvas, stars, dst) {
     if (!canvas.isConnected) return;
     requestAnimationFrame(tick);
     if (still.matches || now - last < FRAME_MS) return;
+    s += (target - s) * (1 - Math.exp((last - now) / 1000));
     last = now;
-    s += (target - s) * 0.08;
     draw(now / 1000);
   }
 
