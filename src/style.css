@@ -41,6 +41,8 @@ nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight
 #reset[hidden] { display: none; }
 #reset:hover { background: rgb(238 242 230 / 0.12); }
 #reset svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pointer { opacity: calc(var(--text, 1) * var(--shows, 1)); }
+.away .pointer { visibility: hidden; }
 /* The pointer's origin sits exactly on the aurora. Its dot, line and label hang from there. */
 .pointer { position: absolute; left: 0; top: 0; width: 0; height: 0; color: var(--ink); }
 .pointer::before { content: ""; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--pale); box-shadow: 0 0 0 6px rgb(238 242 230 / 0.25); }
@@ -127,8 +129,8 @@ footer { color: var(--dim); font-size: 14px; max-width: 78ch; padding-top: 28px;
 @media (max-width: 700px) {
   .front { right: 16px; top: 28px; }
   .front > p { margin-top: 8px; }
-  /* The pointer already names the project here, so the list shows only on keyboard focus or without 3D. */
-  body:not(.flat) .front nav:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* The pointer already names the project here, so the list shows only when the pointer is hidden, or on keyboard focus. */
+  body:not(.flat) .space:not(.away) .front nav:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .front nav { margin-top: 10px; }
   .front nav h2 { display: none; }
   #spaceSlot #explain { display: none; }

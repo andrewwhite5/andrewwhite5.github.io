@@ -6,6 +6,7 @@ import {
 } from "three";
 import {auroraEdge, edgeAt, nightShift, ringWidth, strength} from "./dst.js";
 import {sunOver} from "./sun.js";
+import {showing, tiltTo} from "./turn.js";
 
 const RAD = Math.PI / 180;
 const FRAME_MS = 32;
@@ -243,6 +244,10 @@ export function earth(box, pointer, images, startDst) {
     const p = spot.clone().multiplyScalar(1.02).project(camera);
     const y = ((1 - p.y) / 2) * box.clientHeight;
     pointer.style.transform = `translate(${((p.x + 1) / 2) * box.clientWidth}px, ${y}px)`;
+    // Looking south, the spot goes behind the globe, so the label goes with it.
+    const shows = showing(spot.z);
+    pointer.style.setProperty("--shows", shows);
+    box.parentElement.classList.toggle("away", shows === 0);
     // The label floats just above the globe, so it never covers the aurora. A line joins the two.
     const radius = Math.tan(Math.asin(1 / far)) / Math.tan((camera.fov / 2) * RAD);
     const top = (box.clientHeight / 2) * (1 - radius) - (camera.aspect > 1.1 ? 0 : box.clientHeight * 0.01);
@@ -306,7 +311,7 @@ export function earth(box, pointer, images, startDst) {
     if (!dragging) return;
     const scale = 110 / box.clientHeight;
     spin += (e.clientX - dragging.x) * scale;
-    tilt = clamp(tilt + (e.clientY - dragging.y) * scale, 0, 72);
+    tilt = tiltTo(tilt + (e.clientY - dragging.y) * scale);
     dragging = {x: e.clientX, y: e.clientY};
     api.onTurn?.();
   });

@@ -21,6 +21,7 @@ npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading and pr
 - `src/images/earth-night.jpg`: NASA Earth Observatory's Black Marble 2016, shrunk to 4096 by 2048
 - `src/images/earth-day.jpg`: NASA's Blue Marble Next Generation for December 2004, shrunk to 4096 by 2048
 - `src/components/dst.js`: storm levels, storm strength, and how far the aurora reaches and how thick it is for a given Dst and local time
+- `src/components/turn.js`: how far the globe tilts, and when its label shows
 - `src/components/sun.js`: where the sun is overhead at a given time
 - `src/components/sky.js`: the aurora backdrop, driven by Dst
 - `src/components/trees.js`: the pine treetops below the sky
