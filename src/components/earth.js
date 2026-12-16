@@ -4,7 +4,7 @@ import {
   AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, PerspectiveCamera,
   Points, Quaternion, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer
 } from "three";
-import {auroraEdge, strength} from "./dst.js";
+import {auroraEdge, edgeAt, nightShift, strength} from "./dst.js";
 import {sunOver} from "./sun.js";
 
 const RAD = Math.PI / 180;
@@ -28,6 +28,9 @@ const SHADER = `
   }
   const vec3 GREEN = vec3(0.3, 0.85, 0.55);
   const vec3 MAGENTA = vec3(0.95, 0.2, 0.62);
+  // The same rule as edgeAt in dst.js. Around is the direction from the magnetic axis to this spot.
+  uniform float edge, shift; uniform vec3 night;
+  float edgeHere(vec3 around) { return edge + shift * (1.0 - dot(around, night)); }
   // From 0 at night to 1 in daylight, through a band of twilight. Takes the sine of the sun's height.
   float dayness(float height) { return smoothstep(-0.12, 0.16, height); }`;
 
@@ -48,7 +51,8 @@ export function earth(box, pointer, images, startDst) {
   })();
 
   const shared = {time: {value: 0}, edge: {value: 63}, storm: {value: 0}, pole: {value: POLE},
-    sun: {value: new Vector3()}, daylight: {value: 1}};
+    sun: {value: new Vector3()}, daylight: {value: 1},
+    shift: {value: 0}, night: {value: new Vector3()}};
   const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1, 0.005, 60);
   const globe = new Group();
@@ -66,7 +70,7 @@ export function earth(box, pointer, images, startDst) {
     vertexShader: `varying vec2 vUv; varying vec3 n; varying vec3 seen; varying vec3 facing;
       void main() { vUv = uv; n = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0);
         seen = normalize(-p.xyz); facing = normalize(normalMatrix * normal); gl_Position = projectionMatrix * p; }`,
-    fragmentShader: `uniform sampler2D map, dayMap; uniform float time, edge, storm, daylight; uniform vec3 pole, sun;
+    fragmentShader: `uniform sampler2D map, dayMap; uniform float time, storm, daylight; uniform vec3 pole, sun;
       varying vec2 vUv; varying vec3 n; varying vec3 seen; varying vec3 facing; ${SHADER}
       void main() {
         vec3 ground = texture2D(map, vUv).rgb;
@@ -81,10 +85,11 @@ export function earth(box, pointer, images, startDst) {
         float lat = degrees(asin(clamp(abs(dot(n, pole)), 0.0, 1.0)));
         float wide = 5.0 + 11.0 * storm;
         float wave = 3.0 * (noise(n * 5.0 + time * 0.03) - 0.5);
-        float d = (lat - edge + wave) / wide;
+        vec3 around = normalize(n - pole * dot(n, pole));
+        float d = (lat - edgeHere(around) + wave) / wide;
         float band = smoothstep(-0.25, 0.2, d) * (1.0 - smoothstep(0.3, 1.1, d));
         // Streaks run toward the pole: fine around the ring, long across it.
-        vec3 ring = normalize(n - pole * dot(n, pole)) + pole * lat * 0.004;
+        vec3 ring = around + pole * lat * 0.004;
         float folds = 0.3 + 1.5 * noise(ring * 42.0 + time * 0.08) * (0.3 + noise(ring * 7.0 - time * 0.05));
         vec3 tint = mix(GREEN, MAGENTA, clamp(storm * 1.25 * (1.0 - d) * (0.4 + noise(n * 6.0 + 9.0)), 0.0, 1.0));
         float rim = pow(1.0 - max(dot(seen, facing), 0.0), 3.0);
@@ -114,11 +119,11 @@ export function earth(box, pointer, images, startDst) {
     const curtain = new Mesh(shape, new ShaderMaterial({
       uniforms: {...shared, south: {value: south}, rowAt: {value: rowAt}, a: {value: side}, b: {value: POLE.clone().cross(side)}},
       transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
-      vertexShader: `attribute vec2 at; uniform vec3 pole, a, b; uniform float time, edge, storm, south, rowAt;
+      vertexShader: `attribute vec2 at; uniform vec3 pole, a, b; uniform float time, storm, south, rowAt;
         varying float high; varying vec3 n; ${SHADER}
         void main() {
           vec3 flat_ = a * cos(at.x) + b * sin(at.x);
-          float lat = edge + (5.0 + 11.0 * storm) * rowAt + 3.0 * (noise(flat_ * 4.0 + time * 0.04 + rowAt * 9.0) - 0.5)
+          float lat = edgeHere(flat_ * south) + (5.0 + 11.0 * storm) * rowAt + 3.0 * (noise(flat_ * 4.0 + time * 0.04 + rowAt * 9.0) - 0.5)
             + 1.1 * (noise(flat_ * 17.0 - time * 0.07) - 0.5);
           n = (pole * sin(radians(lat)) + flat_ * cos(radians(lat))) * south;
           high = at.y;
@@ -198,7 +203,8 @@ export function earth(box, pointer, images, startDst) {
   function anchor() {
     const toViewer = Z.clone().applyQuaternion(globe.quaternion.clone().invert());
     const out = toViewer.addScaledVector(POLE, -toViewer.dot(POLE)).normalize();
-    const lat = (shared.edge.value + (5 + 11 * shared.storm.value) * 0.3) * RAD;
+    const edge = edgeAt(shared.edge.value, out.dot(shared.night.value));
+    const lat = (edge + (5 + 11 * shared.storm.value) * 0.3) * RAD;
     return POLE.clone().multiplyScalar(Math.sin(lat)).addScaledVector(out, Math.cos(lat)).applyQuaternion(globe.quaternion);
   }
 
@@ -248,6 +254,8 @@ export function earth(box, pointer, images, startDst) {
     shared.storm.value = strength(shown) ** 0.8;
     const over = sunOver(Date.now());
     shared.sun.value.copy(place(over.lat, over.lon));
+    shared.shift.value = nightShift(shared.edge.value);
+    shared.night.value.copy(shared.sun.value).addScaledVector(POLE, -shared.sun.value.dot(POLE)).normalize().negate();
     shared.daylight.value = 1 - ease(clamp(near / 0.5, 0, 1)); // night falls on the way down, to match the project's sky
     pose();
     renderer.render(scene, camera);

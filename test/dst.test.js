@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {auroraEdge, level, strength} from "../src/components/dst.js";
+import {auroraEdge, edgeAt, level, nightShift, strength} from "../src/components/dst.js";
 
 test("storm levels change exactly at -30, -50 and -100 nT", () => {
   const cases = [[12, "quiet"], [-29, "quiet"], [-30, "weak storm"], [-49, "weak storm"], [-50, "moderate storm"],
@@ -28,4 +28,23 @@ test("from -50 nT down, the aurora's edge follows Yokoyama et al. (1998)", () =>
 
 test("a deeper storm never moves the aurora back toward the pole", () => {
   for (let dst = 0; dst > -500; dst--) assert.ok(auroraEdge(dst - 1) <= auroraEdge(dst), `${dst} nT`);
+});
+
+// Circle fits to DMSP satellite boundaries by local time (Gussenhoven et al. 1983), for Kp 2, 4 and 6.
+test("the shift toward midnight matches satellite measurements", () => {
+  for (const [midnightEdge, shift] of [[63.4, 2.4], [59.5, 3.1], [55.5, 3.8]]) {
+    assert.ok(Math.abs(nightShift(midnightEdge) - shift) < 0.15, `${midnightEdge}: ${nightShift(midnightEdge)}`);
+  }
+});
+
+// Satellite images show about 4 degrees at most (Wagner and Neuhauser 2018), so storms never go past that.
+test("the shift never exceeds the 4 degrees measured", () => {
+  for (let dst = 0; dst > -900; dst -= 10) assert.ok(nightShift(auroraEdge(dst)) <= 4, `${dst} nT`);
+});
+
+test("the ring reaches its usual latitude only at midnight, and sits nearer the pole at other hours", () => {
+  const edge = auroraEdge(-100), shift = nightShift(edge);
+  assert.equal(edgeAt(edge, 1), edge, "midnight");
+  assert.equal(edgeAt(edge, 0), edge + shift, "dawn and dusk");
+  assert.equal(edgeAt(edge, -1), edge + 2 * shift, "noon");
 });
