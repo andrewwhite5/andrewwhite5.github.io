@@ -10,7 +10,7 @@ title: Andrew White
 </div>
 <section class="weather" aria-label="Space weather">
 <p id="reading" aria-live="polite">Loading the latest reading…</p>
-<p id="explain">The sky behind this page follows Dst, a measure of how disturbed Earth’s magnetic field is. The further below zero, the stronger the storm. It’s an illustration, not the view from a real place. The storm colors are based on photos from May 2024.</p>
+<p id="explain">The sky behind this page follows Dst, a measure of how disturbed Earth’s magnetic field is. The further below zero, the stronger the storm.</p>
 <div class="switch" role="group" aria-label="Choose what the sky shows">
 <button id="latest" aria-pressed="true" disabled>Latest reading</button>
 <button id="storm" aria-pressed="false" disabled>May 2024 storm</button>
