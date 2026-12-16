@@ -14,7 +14,7 @@ const place = (lat, lon) => new Vector3(
 const POLE = place(80.85, -72.76); // geomagnetic north pole, 2025
 // The zoom lands in northern Canada, gliding in from the south. Spin and tilt are how the globe is turned for it.
 const LANDING = {lat: 58, spin: 10, tilt: 38};
-const HOME = {spin: -5, tilt: 18};
+const HOME = {spin: -5, tilt: 6};
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (k) => k * k * (3 - 2 * k);
 
@@ -90,7 +90,9 @@ export function earth(box, pointer, images, startDst) {
         vec3 ground = texture2D(map, vUv).rgb;
         float height = dot(n, sun);
         float day = smoothstep(-0.12, 0.16, height) * daylight;
-        vec3 lit = texture2D(dayMap, vUv).rgb * (0.3 + 1.2 * max(height, 0.0));
+        // NASA's colors are muted and cooled a little, to sit with the rest of the page.
+        vec3 lit = texture2D(dayMap, vUv).rgb;
+        lit = mix(vec3(dot(lit, vec3(0.3, 0.55, 0.15))), lit, 0.5) * vec3(0.92, 0.98, 1.06) * (0.3 + 0.95 * max(height, 0.0));
         float lights = smoothstep(0.0, 0.08, ground.r - ground.b);
         ground = mix(vec3(dot(ground, vec3(0.3, 0.5, 0.2))) * vec3(0.85, 0.95, 1.1), ground, lights) * mix(vec3(1.7), vec3(1.7, 1.2, 0.62), lights) + vec3(0.0035, 0.006, 0.011);
         ground = mix(ground, lit, day);
@@ -194,7 +196,12 @@ export function earth(box, pointer, images, startDst) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    far = Math.max(4, 3 / camera.aspect);
+    far = 4;
+    if (camera.aspect <= 1.1) {
+      // Narrow screens: fit the globe between the tagline with its label and the panel, about 245px each.
+      const radius = Math.min(w * 0.42, Math.max(80, (h - 490) / 2));
+      far = 1 / Math.sin(Math.atan((radius / (h / 2)) * Math.tan((camera.fov / 2) * RAD)));
+    }
     frameView();
   }
 
@@ -242,7 +249,12 @@ export function earth(box, pointer, images, startDst) {
     air.value = 1 - 0.85 * ease(clamp((near - 0.3) / 0.5, 0, 1));
     frameView();
     const p = spot.clone().multiplyScalar(1.02).project(camera);
-    pointer.style.transform = `translate(${((p.x + 1) / 2) * box.clientWidth}px, ${((1 - p.y) / 2) * box.clientHeight}px)`;
+    const y = ((1 - p.y) / 2) * box.clientHeight;
+    pointer.style.transform = `translate(${((p.x + 1) / 2) * box.clientWidth}px, ${y}px)`;
+    // The label floats just above the globe, so it never covers the aurora. A line joins the two.
+    const radius = Math.tan(Math.asin(1 / far)) / Math.tan((camera.fov / 2) * RAD);
+    const top = (box.clientHeight / 2) * (1 - radius) - (camera.aspect > 1.1 ? 0 : box.clientHeight * 0.01);
+    pointer.style.setProperty("--lead", `${Math.max(34, y - top + 10)}px`);
     box.parentElement.style.setProperty("--text", clamp(1 - near * 4, 0, 1));
   }
 
@@ -297,7 +309,7 @@ export function earth(box, pointer, images, startDst) {
     if (!dragging) return;
     const scale = 110 / box.clientHeight;
     spin += (e.clientX - dragging.x) * scale;
-    tilt = clamp(tilt + (e.clientY - dragging.y) * scale, 5, 72);
+    tilt = clamp(tilt + (e.clientY - dragging.y) * scale, 0, 72);
     dragging = {x: e.clientX, y: e.clientY};
     api.onTurn?.();
   });

@@ -43,8 +43,8 @@ nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight
 /* The pointer's origin sits exactly on the aurora. Its dot, line and label hang from there. */
 .pointer { position: absolute; left: 0; top: 0; width: 0; height: 0; color: var(--ink); }
 .pointer::before { content: ""; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--pale); box-shadow: 0 0 0 6px rgb(238 242 230 / 0.25); }
-.pointer::after { content: ""; position: absolute; left: -1px; bottom: 6px; width: 2px; height: 34px; background: var(--pale); }
-.pointer span { position: absolute; left: 0; bottom: 40px; transform: translateX(-50%); display: flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 22px; background: var(--pale); color: #16211e; font-weight: 600; font-size: 16px; white-space: nowrap; }
+.pointer::after { content: ""; position: absolute; left: -1px; bottom: 6px; width: 2px; height: var(--lead, 34px); background: var(--pale); }
+.pointer span { position: absolute; left: 0; bottom: calc(var(--lead, 34px) + 6px); transform: translateX(-50%); display: flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 22px; background: var(--pale); color: #16211e; font-weight: 600; font-size: 16px; white-space: nowrap; }
 .pointer:hover span { background: #fff; }
 .flat .pointer { display: none; }
 #haze { position: fixed; inset: 0; z-index: 5; opacity: 0; pointer-events: none; --storm: 0%;
