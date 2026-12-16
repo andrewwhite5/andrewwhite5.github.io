@@ -14,7 +14,7 @@ const place = (lat, lon) => new Vector3(
 const POLE = place(80.85, -72.76); // geomagnetic north pole, 2025
 // The zoom lands in northern Canada, gliding in from the south. Spin and tilt are how the globe is turned for it.
 const LANDING = {lat: 58, spin: 10, tilt: 38};
-const HOME = {spin: -5, tilt: 38};
+const HOME = {spin: -5, tilt: 18};
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (k) => k * k * (3 - 2 * k);
 
@@ -50,7 +50,7 @@ const NOISE = `
   const vec3 MAGENTA = vec3(0.95, 0.2, 0.62);`;
 
 // Resolves to null if the browser can't draw 3D. The page then shows its plain list of projects.
-export function earth(box, pointer, imageUrl, startDst) {
+export function earth(box, pointer, images, startDst) {
   box.running?.stop();
   const canvas = document.createElement("canvas");
   let renderer;
@@ -72,23 +72,25 @@ export function earth(box, pointer, imageUrl, startDst) {
   const globe = new Group();
   scene.add(globe);
 
-  const texture = new TextureLoader().load(imageUrl, () => (canvas.style.opacity = 1));
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
+  let waiting = 2;
+  const [night, day] = [images.night, images.day].map((url) => {
+    const texture = new TextureLoader().load(url, () => --waiting || (canvas.style.opacity = 1));
+    texture.colorSpace = SRGBColorSpace;
+    texture.anisotropy = 8;
+    return texture;
+  });
   globe.add(new Mesh(new SphereGeometry(1, 128, 96), new ShaderMaterial({
-    uniforms: {...shared, map: {value: texture}},
+    uniforms: {...shared, map: {value: night}, dayMap: {value: day}},
     vertexShader: `varying vec2 vUv; varying vec3 n; varying vec3 seen; varying vec3 facing;
       void main() { vUv = uv; n = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0);
         seen = normalize(-p.xyz); facing = normalize(normalMatrix * normal); gl_Position = projectionMatrix * p; }`,
-    fragmentShader: `uniform sampler2D map; uniform float time, edge, storm, daylight; uniform vec3 pole, sun;
+    fragmentShader: `uniform sampler2D map, dayMap; uniform float time, edge, storm, daylight; uniform vec3 pole, sun;
       varying vec2 vUv; varying vec3 n; varying vec3 seen; varying vec3 facing; ${NOISE}
       void main() {
         vec3 ground = texture2D(map, vUv).rgb;
         float height = dot(n, sun);
         float day = smoothstep(-0.12, 0.16, height) * daylight;
-        float land = dot(ground, vec3(0.3, 0.5, 0.2));
-        // The night photo can't tell dark land from sea, so the day side is a plain lit tone until there is a day photo.
-        vec3 lit = (vec3(0.045, 0.085, 0.14) + min(land, 0.05) * vec3(2.2, 2.1, 1.8)) * (0.35 + 0.9 * max(height, 0.0));
+        vec3 lit = texture2D(dayMap, vUv).rgb * (0.3 + 1.2 * max(height, 0.0));
         float lights = smoothstep(0.0, 0.08, ground.r - ground.b);
         ground = mix(vec3(dot(ground, vec3(0.3, 0.5, 0.2))) * vec3(0.85, 0.95, 1.1), ground, lights) * mix(vec3(1.7), vec3(1.7, 1.2, 0.62), lights) + vec3(0.0035, 0.006, 0.011);
         ground = mix(ground, lit, day);
@@ -314,7 +316,7 @@ export function earth(box, pointer, imageUrl, startDst) {
       active = on;
       near = at;
       righting = null;
-      if (at > 0) ({spin, tilt} = LANDING); // come back out over the same place
+      if (at > 0) ({spin, tilt} = HOME); // come back out to the starting view
       if (on) resize();
     },
     // Turns the globe back to how it started.

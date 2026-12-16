@@ -11,7 +11,7 @@ title: Andrew White
 <nav aria-label="Projects"><h2>Projects</h2><a href="#geomagnetic-storms">Geomagnetic storm audit</a></nav>
 </div>
 <div id="spaceSlot">
-<button id="reset" hidden>Reset the globe</button>
+<button id="reset" aria-label="Reset the globe" title="Reset the globe" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.6 10A8 8 0 1 1 4 14"/></svg></button>
 <section class="weather" aria-label="Space weather">
 <p id="reading">Loading the latest reading…</p>
 <p id="explain">The aurora here follows Dst, a measure of how disturbed Earth’s magnetic field is. The further below zero, the stronger the storm.</p>
@@ -49,7 +49,7 @@ title: Andrew White
 </figure>
 </article>
 <footer>
-<p>Dst comes from the <a href="https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html">WDC for Geomagnetism, Kyoto</a>. The latest reading is taken from <a href="https://services.swpc.noaa.gov/products/kyoto-dst.json">NOAA’s copy of the Kyoto feed</a>, and the May 2024 values are provisional. The forecast line is the average of five training runs. The night-time Earth is from <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">NASA Earth Observatory</a>.</p>
+<p>Dst comes from the <a href="https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html">WDC for Geomagnetism, Kyoto</a>. The latest reading is taken from <a href="https://services.swpc.noaa.gov/products/kyoto-dst.json">NOAA’s copy of the Kyoto feed</a>, and the May 2024 values are provisional. The forecast line is the average of five training runs. The <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/">day</a> and <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">night</a> images of Earth are from NASA Earth Observatory.</p>
 </footer>
 </main>
 </div>
@@ -67,7 +67,10 @@ const $ = (id) => document.getElementById(id);
 trees(document.querySelector(".trees"));
 const when = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC"});
 const peak = Math.min(...may.map((d) => d.observed));
-const globe = earth($("globe"), $("pointer"), await FileAttachment("images/earth-night.jpg").url(), now.dst);
+const globe = earth($("globe"), $("pointer"), {
+  night: await FileAttachment("images/earth-night.jpg").url(),
+  day: await FileAttachment("images/earth-day.jpg").url()
+}, now.dst);
 document.body.classList.toggle("flat", !globe);
 const hazeTint = (dst) => $("haze").style.setProperty("--storm", `${Math.min(100, Math.max(0, -(dst ?? 0) / 4))}%`);
 const setSky = sky($("aurora"), $("stars"), now.dst);

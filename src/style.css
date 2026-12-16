@@ -36,7 +36,10 @@ nav h2 { font-size: 17px; margin: 0 0 2px; color: var(--dim); letter-spacing: 0;
 nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 #spaceSlot { position: absolute; left: max(5vw, 16px); bottom: clamp(16px, 5vh, 48px); width: min(350px, calc(100vw - 32px)); }
 /* Under the globe on wide screens, above the panel on phones. Shown once someone turns the globe. */
-#reset { position: fixed; top: auto; left: 67%; bottom: 14px; transform: translateX(-50%); padding: 0 8px; }
+#reset { position: fixed; top: auto; left: 67%; bottom: 14px; transform: translateX(-50%); display: grid; place-items: center; width: 44px; padding: 0; border-radius: 50%; }
+#reset[hidden] { display: none; }
+#reset:hover { background: rgb(238 242 230 / 0.12); }
+#reset svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* The pointer's origin sits exactly on the aurora. Its dot, line and label hang from there. */
 .pointer { position: absolute; left: 0; top: 0; width: 0; height: 0; color: var(--ink); }
 .pointer::before { content: ""; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--pale); box-shadow: 0 0 0 6px rgb(238 242 230 / 0.25); }
