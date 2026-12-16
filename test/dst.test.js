@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {auroraEdge, edgeAt, level, nightShift, strength} from "../src/components/dst.js";
+import {auroraEdge, edgeAt, level, nightShift, ringWidth, strength} from "../src/components/dst.js";
 
 test("storm levels change exactly at -30, -50 and -100 nT", () => {
   const cases = [[12, "quiet"], [-29, "quiet"], [-30, "weak storm"], [-49, "weak storm"], [-50, "moderate storm"],
@@ -47,4 +47,18 @@ test("the ring reaches its usual latitude only at midnight, and sits nearer the 
   assert.equal(edgeAt(edge, 1), edge, "midnight");
   assert.equal(edgeAt(edge, 0), edge + shift, "dawn and dusk");
   assert.equal(edgeAt(edge, -1), edge + 2 * shift, "noon");
+});
+
+// Starkov's (1994) oval model at Kp 2, 4, 6 and 8, matched by the ring's midnight edge.
+test("the ring is as thick as the measured oval at midnight and noon", () => {
+  for (const [edge, midnight, noon] of [[63.4, 5.3, 1.7], [59.5, 9.7, 2.2], [55.5, 12.2, 3.1], [51.6, 12.7, 4.3]]) {
+    assert.deepEqual(ringWidth(edge), {midnight, noon}, `${edge}`);
+  }
+});
+
+test("the ring's thickness changes smoothly between measurements and stops at the last one", () => {
+  const between = ringWidth((63.4 + 59.5) / 2);
+  assert.ok(Math.abs(between.midnight - 7.5) < 1e-9 && Math.abs(between.noon - 1.95) < 1e-9);
+  assert.deepEqual(ringWidth(44), ringWidth(51.6), "no guessing past the strongest storm in the model");
+  assert.deepEqual(ringWidth(70), ringWidth(63.4));
 });

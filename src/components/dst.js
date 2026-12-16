@@ -25,3 +25,15 @@ export const nightShift = (edge) => Math.min(4, 2.4 + 0.18 * (63.4 - edge));
 
 // The same edge at any local time. "midnight" is 1 at magnetic midnight, 0 at dawn and dusk, and -1 at noon.
 export const edgeAt = (edge, midnight) => edge + nightShift(edge) * (1 - midnight);
+
+// How thick the ring is, in degrees of latitude, at midnight and at noon. From Starkov's (1994) oval model at
+// Kp 2, 4, 6 and 8, matched to the ring by its midnight edge. It holds the last value beyond either end.
+const WIDTHS = [[63.4, 5.3, 1.7], [59.5, 9.7, 2.2], [55.5, 12.2, 3.1], [51.6, 12.7, 4.3]];
+
+export function ringWidth(edge) {
+  const next = WIDTHS.findIndex(([at]) => edge >= at);
+  const b = WIDTHS.at(next), a = WIDTHS[Math.max(0, next - 1)] ?? b;
+  const k = next < 1 ? 0 : (a[0] - edge) / (a[0] - b[0]);
+  const [from, to] = next < 1 ? [b, b] : [a, b];
+  return {midnight: from[1] + (to[1] - from[1]) * k, noon: from[2] + (to[2] - from[2]) * k};
+}
