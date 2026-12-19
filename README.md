@@ -8,7 +8,7 @@ Andrew White's project hub, built with [Observable Framework](https://observable
 npm.cmd install
 npm.cmd run dev      # live preview at http://127.0.0.1:3000, on this PC only
 npm.cmd run build    # writes the finished site to dist/
-npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading and project links
+npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading, project links and the storm numbers on the page
 ```
 
 `scripts/framework.js` turns off Framework's usage reporting and fetches a fresh space weather reading on every start or build.
@@ -26,9 +26,11 @@ npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading and pr
 - `src/components/sun.js`: where the sun is overhead at a given time
 - `src/components/sky.js`: the aurora backdrop, driven by Dst
 - `src/components/trees.js`: the pine treetops below the sky
-- `src/components/stormChart.js`: the storm chart and its table
+- `src/components/stormChart.js`: the storm charts and their tables
+- `src/components/errorBars.js`: the table of forecast errors, with bars
+- `src/components/storms.js`: finds a storm's peak and averages how far a model missed it
 - `src/data/space-weather.json.js`: saves the latest Dst when the site is built, using `latest-dst.js` to get it from NOAA
-- `src/data/may-2024.json`: May 2024 observed Dst and the 2nd place model's t+1 forecast (mean of 5 seeds), exported from the geomag-storm-forecast repo
+- `src/data/storms.json`: hourly Dst and forecasts for the May and October 2024 storms, plus each model's errors. Written by `scripts/export_storms.py` from the geomag-storm-forecast repo's results
 
 ## Before publishing
 

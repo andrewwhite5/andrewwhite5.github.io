@@ -9,7 +9,8 @@
   --pale: #eef2e6;
   --dim: #b4c0b8;
   --observed: #338ced;
-  --forecast: #e76624;
+  --first: #2fae74;
+  --second: #e76624;
 }
 * { box-sizing: border-box; min-width: 0; }
 html { background: var(--night); }
@@ -17,7 +18,7 @@ body { margin: 0; color: var(--pale); font: 17px/1.55 "Instrument Sans", "Segoe 
 h1, h2, h3, p, figure { margin: 0; }
 h1, h2, h3 { line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
 a { color: inherit; text-underline-offset: 3px; }
-:focus-visible { outline: 3px solid var(--forecast); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--second); outline-offset: 3px; border-radius: 4px; }
 
 [hidden] { display: none !important; }
 html[data-view="space"] { overflow: hidden; }
@@ -88,37 +89,52 @@ button { position: absolute; top: 0; height: 44px; padding: 8px 0 0; border: 0; 
 .trees .near { fill: var(--ground); }
 
 .ground { background: var(--ground); padding: 8px max(5vw, 16px, calc((100vw - 1240px) / 2)) 40px; }
-h2 { font-size: 30px; font-weight: 600; margin-bottom: 20px; }
 .card { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 56px); background: var(--card); color: var(--ink); border-radius: 18px; padding: clamp(20px, 3.5vw, 44px); }
 .finding { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-h3 { font-size: clamp(27px, 3vw, 38px); font-weight: 600; }
+.finding h2 { font-size: clamp(25px, 2.5vw, 33px); font-weight: 600; }
+.card + .card { margin-top: 24px; }
 .caveat { color: var(--soft); font-size: 16px; }
 .open { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 18px; border-radius: 10px; background: var(--ink); color: var(--card); font-weight: 600; text-decoration: none; margin-top: auto; }
 .open:hover { background: #fff; }
 
 figcaption { font-weight: 600; font-size: 16px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.keys { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.errors + .readout { margin-top: 14px; }
 .key { font-weight: 400; font-size: 14px; color: var(--soft); display: inline-flex; align-items: center; gap: 7px; }
 .key i { width: 18px; height: 3px; border-radius: 2px; }
 .key .observed { background: var(--observed); }
-.key .forecast { background: var(--forecast); }
-#chart svg { display: block; width: 100%; height: clamp(260px, 32vw, 380px); margin-top: 10px; touch-action: pan-y; }
-#chart text { font-size: 13px; fill: var(--soft); font-variant-numeric: tabular-nums; }
-#chart .label { fill: var(--ink); font-weight: 600; font-size: 14px; paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+.key .first { background: var(--first); }
+.key .second { background: var(--second); }
+.chart svg { display: block; width: 100%; height: clamp(260px, 32vw, 380px); margin-top: 10px; touch-action: pan-y; }
+.chart text { font-size: 13px; fill: var(--soft); font-variant-numeric: tabular-nums; }
+.chart .label { fill: var(--ink); font-weight: 600; font-size: 14px; paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
 .grid { stroke: var(--line); }
 .axis { stroke: #5b6d65; }
 .cross { stroke: var(--soft); }
 .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .line.observed { stroke: var(--observed); }
-.line.forecast { stroke: var(--forecast); }
+.line.first { stroke: var(--first); }
+.line.second { stroke: var(--second); }
 .dot { stroke: var(--card); stroke-width: 2; }
 .dot.observed { fill: var(--observed); }
-.dot.forecast { fill: var(--forecast); }
+.dot.first { fill: var(--first); }
+.dot.second { fill: var(--second); }
 .readout, summary { font-size: 14px; color: var(--soft); }
 summary { cursor: pointer; padding-block: 8px; }
 .scroll { max-height: 280px; overflow: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
 th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--line); }
 th:first-child, td:first-child { text-align: left; }
+/* The bars share one scale, so lengths compare across both columns. */
+.errors { margin-top: 14px; font-size: 15px; table-layout: fixed; }
+.errors th, .errors td { text-align: left; padding: 9px 12px 9px 0; border: 0; }
+.errors th { font-weight: 400; width: 27%; }
+.errors td { width: 36.5%; white-space: nowrap; }
+.errors thead th, .errors .group { font-size: 14px; color: var(--soft); }
+.errors .group { padding-top: 18px; border-top: 1px solid var(--line); }
+.errors td i { display: inline-block; vertical-align: -3px; width: calc((100% - 44px) * var(--long)); height: 16px; margin-right: 8px; border-radius: 0 4px 4px 0; background: #74857c; }
+.errors td .first { background: var(--first); }
+.errors td .second { background: var(--second); }
 footer { color: var(--dim); font-size: 14px; max-width: 78ch; padding-top: 28px; }
 
 @media (max-width: 860px) {

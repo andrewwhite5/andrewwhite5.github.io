@@ -37,19 +37,45 @@ title: Andrew White
 <main class="ground">
 <article class="card">
 <div class="finding">
-<h3>A prize-winning storm model fell 55 nT short of the May 2024 peak</h3>
-<p>I retrained the 2nd place model from NOAA’s MagNet competition and scored it on the 27 big geomagnetic storms from 2021 to October 2026. On average, its one-hour-ahead forecast missed the peak by 27 nT.</p>
-<p class="caveat">Simple methods that start from the latest observed Dst were more accurate. The model never sees recent Dst, so the comparison isn’t like for like.</p>
+<h2>The model that won a storm forecasting competition struggled with the biggest storms</h2>
+<p>I retrained the top two models from NOAA’s MagNet competition and scored them on the 27 big geomagnetic storms from 2021 to October 2026. In May 2024, the biggest of them, the winner’s one-hour-ahead forecast fell about 125 nT short of the peak, and 2nd place about 55 nT short.</p>
+<p>In the six storms that reached −200 nT or lower, the winner missed the peak by 76 nT on average, against 41 nT for 2nd place. In the other 21, the two were close, at 26 and 23 nT.</p>
+<p class="caveat">I looked at this split after seeing the results, so it’s a description, not a test.</p>
 <a class="open" href="https://github.com/andrewwhite5/geomag-storm-forecast">See the geomagnetic storm audit on GitHub</a>
 </div>
 <figure>
-<figcaption>Dst during the May 2024 storm, in nT <span class="key"><i class="observed"></i>Observed</span> <span class="key"><i class="forecast"></i>Forecast one hour ahead</span></figcaption>
-<div id="chart"></div>
-<details><summary>Show the numbers</summary><div class="scroll"><table><thead><tr><th>Hour (UTC)</th><th>Observed</th><th>Forecast</th></tr></thead><tbody id="numbers"></tbody></table></div></details>
+<figcaption>Dst during the May 2024 storm, in nT <span class="keys"><span class="key"><i class="observed"></i>Observed</span> <span class="key"><i class="first"></i>1st place</span> <span class="key"><i class="second"></i>2nd place</span></span></figcaption>
+<div class="chart" id="may"></div>
+<details><summary>Show the numbers</summary><div class="scroll"><table><thead><tr><th>Hour (UTC)</th><th>Observed</th><th>1st place</th><th>2nd place</th></tr></thead><tbody id="mayNumbers"></tbody></table></div></details>
+</figure>
+</article>
+<article class="card">
+<div class="finding">
+<h2>The winner leads on average, but not in strong storms</h2>
+<p>Strong storm hours, at −100 nT or lower, are only about 0.6% of the hours scored. A model can do badly in them and still post a good overall score.</p>
+<p>Before scoring the winner, I set a rule for comparing the two: how far each forecast’s peak was from the real one, over all 27 storms. The winner missed by 36.9 nT and 2nd place by 27.2 nT. The true gap could be anywhere from 1 to 19 nT. That leaves out zero, so it counts as a clear difference.</p>
+<p class="caveat">On the competition’s own test data, the winner was slightly better in strong storm hours too. I don’t know why that flipped on the newer storms.</p>
+</div>
+<figure>
+<figcaption>Typical forecast error (RMSE), in nT. Lower is better.</figcaption>
+<table class="errors"><thead><tr><th>Method</th><th>All hours</th><th>Strong storm hours</th></tr></thead><tbody id="errors"></tbody></table>
+<p class="readout">The bottom two start from the latest measured Dst, which the models never see, so comparing the two groups isn’t like for like.</p>
+</figure>
+</article>
+<article class="card">
+<div class="finding">
+<h2>In October 2024, 2nd place got closer to the peak but later</h2>
+<p>Its forecast came within about 12 nT of the storm’s full strength, but its lowest point was five hours after the real one. The winner fell about 46 nT short and was two hours late.</p>
+<p class="caveat">These scores use NASA’s cleaned-up solar wind data, so they don’t show how the models would do live.</p>
+</div>
+<figure>
+<figcaption>Dst during the October 2024 storm, in nT <span class="keys"><span class="key"><i class="observed"></i>Observed</span> <span class="key"><i class="first"></i>1st place</span> <span class="key"><i class="second"></i>2nd place</span></span></figcaption>
+<div class="chart" id="october"></div>
+<details><summary>Show the numbers</summary><div class="scroll"><table><thead><tr><th>Hour (UTC)</th><th>Observed</th><th>1st place</th><th>2nd place</th></tr></thead><tbody id="octoberNumbers"></tbody></table></div></details>
 </figure>
 </article>
 <footer>
-<p>Dst comes from the <a href="https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html">WDC for Geomagnetism, Kyoto</a>. The latest reading is taken from <a href="https://services.swpc.noaa.gov/products/kyoto-dst.json">NOAA’s copy of the Kyoto feed</a>, and the May 2024 values are provisional. The forecast line is the average of five training runs. The <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/">day</a> and <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">night</a> images of Earth are from NASA Earth Observatory.</p>
+<p>Dst comes from the <a href="https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html">WDC for Geomagnetism, Kyoto</a>. The latest reading is taken from <a href="https://services.swpc.noaa.gov/products/kyoto-dst.json">NOAA’s copy of the Kyoto feed</a>, and the storm values are provisional. Model forecasts and scores are averages of five training runs. The models are by Ammar Ali (1st place) and Belinda Trotta (2nd place), and the physics formula is from O’Brien and McPherron (2000). The <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/">day</a> and <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">night</a> images of Earth are from NASA Earth Observatory.</p>
 </footer>
 </main>
 </div>
@@ -60,10 +86,12 @@ import {sky} from "./components/sky.js";
 import {earth} from "./components/earth.js";
 import {trees} from "./components/trees.js";
 import {stormChart, stormTable} from "./components/stormChart.js";
+import {errorBars} from "./components/errorBars.js";
+import {lowest} from "./components/storms.js";
 import {linkTo, projectAt, projects} from "./projects.js";
 
 const now = await FileAttachment("data/space-weather.json").json();
-const may = await FileAttachment("data/may-2024.json").json();
+const results = await FileAttachment("data/storms.json").json();
 
 const $ = (id) => document.getElementById(id);
 $("projectLinks").replaceChildren(...projects.map((project) =>
@@ -74,7 +102,7 @@ $("pointer").firstElementChild.textContent = storms.name;
 document.querySelector(".projectTitle").textContent = storms.name;
 trees(document.querySelector(".trees"));
 const when = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC"});
-const peak = Math.min(...may.map((d) => d.observed));
+const peak = lowest(results.may, "observed").observed;
 const globe = earth($("globe"), $("pointer"), {
   night: await FileAttachment("images/earth-night.jpg").url(),
   day: await FileAttachment("images/earth-day.jpg").url()
@@ -117,8 +145,11 @@ $("latest").onclick = showLatest;
 $("storm").onclick = showPeak;
 for (const id of ["dst", "latest", "storm"]) $(id).disabled = false;
 showLatest();
-stormChart($("chart"), may);
-stormTable($("numbers"), may);
+for (const [id, name] of [["may", "May 2024"], ["october", "October 2024"]]) {
+  stormChart($(id), results[id], name);
+  stormTable($(`${id}Numbers`), results[id]);
+}
+errorBars($("errors"), results.errors);
 
 // Two views, chosen by the address: Earth, or one project. The haze hides the switch between them.
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
