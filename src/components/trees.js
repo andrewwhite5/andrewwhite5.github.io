@@ -1,5 +1,8 @@
 // Two rows of pine treetops along the bottom of the sky. They are drawn to fit the page width, so they never stretch.
-const HEIGHT = 190;
+const HEIGHT = 190, TALLEST = 134;
+
+// How far down the screen the tallest treetops are before any scrolling, as a share of its height.
+export const treetops = (svg) => (svg.getBoundingClientRect().bottom + scrollY - HEIGHT + 178 - TALLEST) / innerHeight;
 
 function random(seed) {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -47,7 +50,7 @@ export function trees(svg) {
     width = svg.clientWidth;
     svg.setAttribute("viewBox", `0 0 ${width} ${HEIGHT}`);
     far.setAttribute("d", row(width, 11, {base: 128, low: 36, high: 78, gap: 8, roll: 7}));
-    near.setAttribute("d", row(width, 29, {base: 178, low: 52, high: 134, gap: 15, roll: 5}));
+    near.setAttribute("d", row(width, 29, {base: 178, low: 52, high: TALLEST, gap: 15, roll: 5}));
   }
   svg.resizing?.disconnect();
   svg.resizing = new ResizeObserver(draw);

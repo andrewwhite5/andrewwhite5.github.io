@@ -94,7 +94,7 @@ title: Andrew White
 import {level, strength} from "./components/dst.js";
 import {sky} from "./components/sky.js";
 import {earth} from "./components/earth.js";
-import {trees} from "./components/trees.js";
+import {trees, treetops} from "./components/trees.js";
 import {stormChart, stormTable} from "./components/stormChart.js";
 import {dotsTable, stormDots} from "./components/stormDots.js";
 import {errorBars} from "./components/errorBars.js";
@@ -120,7 +120,7 @@ const globe = earth($("globe"), $("pointer"), {
 }, now.dst);
 document.body.classList.toggle("flat", !globe);
 const hazeTint = (dst) => $("haze").style.setProperty("--storm", `${100 * strength(dst)}%`);
-const setSky = sky($("aurora"), $("stars"), now.dst);
+const setSky = sky($("aurora"), $("stars"), now.dst, () => treetops(document.querySelector(".trees")));
 const signed = (v) => `${v < 0 ? "−" : ""}${Math.abs(v)} nT`;
 
 // The slider runs from 0 (left) to the May 2024 peak, or to the latest reading if that is ever deeper.

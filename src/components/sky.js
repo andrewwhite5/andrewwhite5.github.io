@@ -19,7 +19,17 @@ const noise = (x) => {
   return hash(i) + (hash(i + 1) - hash(i)) * f * f * (3 - 2 * f);
 };
 
-export function sky(canvas, stars, dst) {
+// Where the bottom of each of the three bands sits, as a share of the screen height (0 is the top).
+// Quiet bands float just above the treetops. Storm bands reach down behind the trees.
+const SWAY = 9 / H, RIPPLE = 10 / H; // how far a band waves up and down
+export const WAVE = SWAY + RIPPLE / 2;
+export function bandBase(band, s, treetops) {
+  const quiet = treetops - WAVE - 0.02 * (2 - band);
+  return quiet * (1 - s) + (0.78 + 0.07 * band) * s;
+}
+
+// treetops() gives the height of the treetops, as a share of the screen height.
+export function sky(canvas, stars, dst, treetops) {
   // A live edit runs this again on the same canvas, so stop the previous run first.
   canvas.running?.abort();
   const {signal} = (canvas.running = new AbortController());
@@ -56,12 +66,13 @@ export function sky(canvas, stars, dst) {
     glow.addColorStop(0.8, `rgba(48,120,72,${0.6 * s})`);
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
+    const trees = treetops();
     for (let c = 0; c < 3; c++) {
-      const base = H * (0.66 + 0.07 * c + 0.12 * s);
+      const base = H * bandBase(c, s, trees);
       const tall = H * (0.15 + 0.77 * s ** 0.7) * (1 - 0.14 * c);
       for (let x = -40; x < W + 40; x++) {
         const u = x / W;
-        const y = base + 9 * Math.sin(u * 5 + c * 2.1 + t * 0.11) + 10 * (noise(u * 7 + c * 31 - t * 0.06) - 0.5);
+        const y = base + H * SWAY * Math.sin(u * 5 + c * 2.1 + t * 0.11) + H * RIPPLE * (noise(u * 7 + c * 31 - t * 0.06) - 0.5);
         const ray = 0.35 + 0.4 * noise(u * 17 + c * 57 + t * 0.12) + 0.25 * noise(u * 48 + c * 83 - t * 0.2);
         const fold = noise(u * 3.4 + c * 19 - t * 0.05);
         const h = tall * (0.55 + 0.45 * ray);
