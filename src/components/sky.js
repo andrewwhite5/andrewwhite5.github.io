@@ -19,14 +19,16 @@ const noise = (x) => {
   return hash(i) + (hash(i + 1) - hash(i)) * f * f * (3 - 2 * f);
 };
 
-// Where the bottom of each of the three bands sits, as a share of the screen height (0 is the top).
-// Quiet bands float just above the treetops. Storm bands reach down behind the trees.
-const SWAY = 9 / H, RIPPLE = 10 / H; // how far a band waves up and down
-export const WAVE = SWAY + RIPPLE / 2;
+// Where the three bands sit, as shares of the screen height (0 is the top).
+// From the ground, a quiet aurora is a calm arc low in the sky. As a storm grows the aurora comes closer,
+// so it climbs toward overhead until it fills the sky down to the trees.
+const sway = (s) => (4 + 5 * s) / H, ripple = (s) => (3 + 7 * s) / H;
+export const wave = (s) => sway(s) + ripple(s) / 2; // the furthest a band's bottom edge moves up or down
 export function bandBase(band, s, treetops) {
-  const quiet = treetops - WAVE - 0.02 * (2 - band);
-  return quiet * (1 - s) + (0.78 + 0.07 * band) * s;
+  const quiet = treetops - wave(0) - 0.015 * (3 - band);
+  return quiet * (1 - s) + (treetops + 0.1 + 0.04 * band) * s;
 }
+export const bandHeight = (band, s) => (0.15 + 0.77 * s ** 0.7) * (1 - 0.14 * band);
 
 // treetops() gives the height of the treetops, as a share of the screen height.
 export function sky(canvas, stars, dst, treetops) {
@@ -69,10 +71,10 @@ export function sky(canvas, stars, dst, treetops) {
     const trees = treetops();
     for (let c = 0; c < 3; c++) {
       const base = H * bandBase(c, s, trees);
-      const tall = H * (0.15 + 0.77 * s ** 0.7) * (1 - 0.14 * c);
+      const tall = H * bandHeight(c, s);
       for (let x = -40; x < W + 40; x++) {
         const u = x / W;
-        const y = base + H * SWAY * Math.sin(u * 5 + c * 2.1 + t * 0.11) + H * RIPPLE * (noise(u * 7 + c * 31 - t * 0.06) - 0.5);
+        const y = base + H * sway(s) * Math.sin(u * 5 + c * 2.1 + t * 0.11) + H * ripple(s) * (noise(u * 7 + c * 31 - t * 0.06) - 0.5);
         const ray = 0.35 + 0.4 * noise(u * 17 + c * 57 + t * 0.12) + 0.25 * noise(u * 48 + c * 83 - t * 0.2);
         const fold = noise(u * 3.4 + c * 19 - t * 0.05);
         const h = tall * (0.55 + 0.45 * ray);
