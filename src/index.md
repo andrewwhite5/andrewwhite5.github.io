@@ -38,7 +38,8 @@ title: Andrew White
 <article class="card wide">
 <div class="finding">
 <h2>The 2nd-place model handled big storms better</h2>
-<p>NOAA’s MagNet competition ranked models that forecast geomagnetic storms from the solar wind. I retrained its top two and compared them storm by storm: how far was each forecast’s peak from the real one, in nT? Each dot is one storm.</p>
+<p>NOAA’s MagNet competition ranked models that forecast geomagnetic storms from the solar wind. I retrained its top two and checked how far each one’s forecast missed the peak of every storm.</p>
+<p><strong>How to read the charts:</strong> each storm has two dots, one for each model. The lower the dot, the smaller the miss, in nT.</p>
 </div>
 <div class="pair">
 <figure>

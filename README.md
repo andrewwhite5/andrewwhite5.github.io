@@ -27,7 +27,7 @@ npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading, proje
 - `src/components/sky.js`: the aurora backdrop, driven by Dst
 - `src/components/trees.js`: the pine treetops below the sky
 - `src/components/stormChart.js`: the May 2024 chart and its table
-- `src/components/stormDots.js`: the two charts with a dot for each storm, and their tables
+- `src/components/stormDots.js`: the two charts of how far each model missed every storm's peak, and their tables
 - `src/components/svg.js`: helpers the charts share
 - `src/components/errorBars.js`: the table of forecast errors, with bars
 - `src/components/storms.js`: finds a storm's peak and averages how far a model missed it

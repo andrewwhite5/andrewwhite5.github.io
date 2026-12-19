@@ -114,6 +114,11 @@ figcaption { font-weight: 600; font-size: 16px; display: flex; flex-wrap: wrap; 
 .grid { stroke: var(--line); }
 .axis { stroke: #5b6d65; }
 .cross { stroke: var(--soft); }
+.big { fill: rgb(238 242 230 / 0.06); }
+.gap { stroke: #5b6d65; stroke-width: 2; }
+.gap.picked { stroke: var(--ink); }
+.key.round i { width: 11px; height: 11px; border-radius: 50%; }
+.chart > .keys { margin-top: 6px; }
 .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .line.observed { stroke: var(--observed); }
 .line.first { stroke: var(--first); }
