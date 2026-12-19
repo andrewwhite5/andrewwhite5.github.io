@@ -37,7 +37,7 @@ title: Andrew White
 <main class="ground">
 <article class="card wide">
 <div class="finding">
-<h2>The competition couldn’t tell its top two models apart in big storms. Newer storms did.</h2>
+<h2>The 2nd-place model handled big storms better</h2>
 <p>NOAA’s MagNet competition ranked models that forecast geomagnetic storms from the solar wind. I retrained its top two and compared them storm by storm: how far was each forecast’s peak from the real one, in nT? Each dot is one storm.</p>
 </div>
 <div class="pair">
