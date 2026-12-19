@@ -117,6 +117,10 @@ export function sky(canvas, stars, dst, treetops) {
 
   drawStars();
   addEventListener("resize", drawStars, {signal});
+  // With reduced motion the sky is drawn once, so draw it again when it first shows or changes size.
+  const shown = new ResizeObserver(() => still.matches && canvas.clientWidth && draw(0));
+  shown.observe(canvas);
+  signal.addEventListener("abort", () => shown.disconnect());
   draw(0);
   requestAnimationFrame(tick);
 

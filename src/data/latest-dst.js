@@ -7,7 +7,9 @@ export async function latestDst(get = fetch, warn = console.error) {
     const response = await get(url, {signal: AbortSignal.timeout(15000)});
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const last = (await response.json()).filter((d) => Number.isFinite(d.dst)).at(-1);
-    if (last) return {dst: last.dst, time: `${last.time_tag}Z`};
+    const time = `${last?.time_tag}Z`;
+    if (last && Number.isNaN(Date.parse(time))) throw new Error(`unreadable time ${last.time_tag}`);
+    if (last) return {dst: last.dst, time};
   } catch (error) {
     warn(`Space weather not loaded: ${error.message}`);
   }

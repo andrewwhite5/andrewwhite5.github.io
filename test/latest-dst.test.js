@@ -15,6 +15,12 @@ test("skips hours without a value, and keeps a reading of 0", async () => {
   assert.deepEqual(await latestDst(reply(rows)), {dst: 0, time: "2026-12-16T09:00:00Z"});
 });
 
+test("gives no reading when the time can't be read", async () => {
+  const said = [];
+  assert.deepEqual(await latestDst(reply([{time_tag: "soon", dst: -12}]), (line) => said.push(line)), NONE);
+  assert.ok(said[0].includes("time"), `${said}`);
+});
+
 test("gives no reading when the feed is empty", async () => assert.deepEqual(await latestDst(reply([])), NONE));
 
 test("gives no reading, and says why, when NOAA fails", async () => {

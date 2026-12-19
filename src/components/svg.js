@@ -15,6 +15,7 @@ export function nT(v) {
 export function mount(root, svg, draw) {
   const readout = document.createElement("p");
   readout.className = "readout";
+  readout.setAttribute("aria-live", "polite"); // so a screen reader says what the arrow keys pick
   root.replaceChildren(svg, readout); // replace, so a live edit doesn't add a second chart
   let width = 0;
   new ResizeObserver(() => {

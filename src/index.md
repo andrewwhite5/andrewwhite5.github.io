@@ -39,32 +39,32 @@ title: Andrew White
 <div class="finding">
 <h2>The 2nd-place model handled big storms better</h2>
 <p>NOAA’s MagNet competition ranked models that forecast geomagnetic storms from the solar wind. I retrained its top two and checked how far each one’s forecast missed the peak of every storm.</p>
-<p><strong>How to read the charts:</strong> each storm has two dots, one for each model. The lower the dot, the smaller the miss, in nT.</p>
+<p><strong>How to read the charts:</strong> each storm has two dots, one for each model. The lower the dot, the smaller the miss, in nanoteslas (nT).</p>
 </div>
 <div class="pair">
 <figure>
 <figcaption>38 storms in the competition’s test data</figcaption>
 <div class="chart" id="competition"></div>
-<details><summary>Show the numbers</summary><div class="scroll"><table><thead><tr><th>Storm</th><th>Lowest Dst</th><th>1st place missed by</th><th>2nd place missed by</th></tr></thead><tbody id="competitionNumbers"></tbody></table></div></details>
+<details><summary>Show the numbers</summary><div class="scroll"><table><thead><tr><th>Storm</th><th>Lowest Dst</th><th>1st place miss</th><th>2nd place miss</th></tr></thead><tbody id="competitionNumbers"></tbody></table></div></details>
 </figure>
 <figure>
 <figcaption>27 storms from 2021 to October 2026</figcaption>
 <div class="chart" id="newer"></div>
-<details><summary>Show the numbers</summary><div class="scroll"><table><thead><tr><th>Storm</th><th>Lowest Dst</th><th>1st place missed by</th><th>2nd place missed by</th></tr></thead><tbody id="newerNumbers"></tbody></table></div></details>
+<details><summary>Show the numbers</summary><div class="scroll"><table><thead><tr><th>Storm</th><th>Lowest Dst</th><th>1st place miss</th><th>2nd place miss</th></tr></thead><tbody id="newerNumbers"></tbody></table></div></details>
 </figure>
 </div>
 <div class="finding">
-<p>In the competition’s storms, the two were about even: 1st place missed the peak by 38 nT on average and 2nd place by 39 nT. Each was closer in half of them. In the newer storms, 1st place missed by 37 nT and 2nd place by 27 nT, and 2nd place was closer in all six that reached −200 nT or lower.</p>
-<p class="caveat">I set the rule for comparing them on the newer storms before scoring the winner there. I only looked at the competition’s storms, and at the six biggest, after seeing the results. I don’t know what caused the change.</p>
+<p>In the competition’s storms, the two were about even: 1st place missed the peak by 38 nT on average and 2nd place by 39 nT. Each was closer in half of them. In the newer storms, 1st place missed by 37 nT and 2nd place by 27 nT, and 2nd place was closer in all six that reached −200 nT or lower. The competition’s four storms that strong were split two and two.</p>
+<p class="caveat">I set the rule for comparing the models on the newer storms before scoring 1st place there. I only looked at the competition’s storms, and at the biggest ones on their own, after seeing those results. I don’t know why the gap only shows up in the newer storms.</p>
 <a class="open" href="https://github.com/andrewwhite5/geomag-storm-forecast">See the geomagnetic storm audit on GitHub</a>
 </div>
 </article>
 <article class="card">
 <div class="finding">
 <h2>In May 2024, the storm outran both models</h2>
-<p>This was the biggest storm of the period. At 21:00 UTC on 10 May, Dst had reached −277 nT, while the winner’s forecast was −139 and 2nd place’s −127. At the peak five hours later, 2nd place was at −309 nT and the winner only −215.</p>
-<p>Both forecasts kept falling after the peak had passed. At its deepest, the winner’s ended up about 125 nT short of the peak and 2nd place about 55 nT short.</p>
-<p class="caveat">These are one-hour-ahead forecasts made from NASA’s cleaned-up solar wind data, so they don’t show how the models would do live.</p>
+<p>This was the biggest of the newer storms. At 21:00 UTC on 10 May, Dst had reached −277 nT, while 1st place’s forecast was −139 and 2nd place’s −127. At the peak five hours later, 2nd place was at −309 nT and 1st place only −215.</p>
+<p>Both forecasts kept falling after the peak had passed. At their deepest, 1st place was about 125 nT short of the peak and 2nd place about 55 nT short.</p>
+<p class="caveat">These are one-hour-ahead forecasts made from NASA’s cleaned-up solar wind data (OMNI), so they don’t show how the models would do live. Both also run about an hour late on that data, which they didn’t on the competition’s, probably because OMNI’s times are shifted to when the wind reaches Earth. Even an hour earlier, both would have fallen well short.</p>
 </div>
 <figure>
 <figcaption>Dst during the May 2024 storm, in nT <span class="keys"><span class="key"><i class="observed"></i>Observed</span> <span class="key"><i class="first"></i>1st place</span> <span class="key"><i class="second"></i>2nd place</span></span></figcaption>
@@ -75,8 +75,8 @@ title: Andrew White
 <article class="card">
 <div class="finding">
 <h2>The overall score hid the difference</h2>
-<p>Across all hours since 2021, the winner is still slightly ahead. But strong storm hours, at −100 nT or lower, are only about 0.6% of them. A model can do badly there and still post a good overall score.</p>
-<p>My rule looked at the peak of every newer storm instead. The winner missed by 36.9 nT and 2nd place by 27.2 nT. With only 27 storms, the true gap could be anywhere from 1 to 19 nT. That leaves out zero, so it counts as a clear difference.</p>
+<p>Across all hours since 2021, 1st place is still slightly ahead. But strong storm hours, at −100 nT or lower, are only about 0.6% of them. A model can do badly there and still post a good overall score.</p>
+<p>My rule looked at the peak of every newer storm instead. 1st place missed by 36.9 nT and 2nd place by 27.2 nT. With only 27 storms, the true gap could be anywhere from 1 to 19 nT. That leaves out zero, so it counts as a clear difference.</p>
 </div>
 <figure>
 <figcaption>Typical forecast error (RMSE), in nT. Lower is better.</figcaption>
@@ -210,6 +210,7 @@ async function go() {
     swap(next);
     globe?.show(true, flying ? SWAP : 0);
     $("reset").hidden = true;
+    $("projectLinks").firstElementChild.focus({preventScroll: true});
     if (flying) await globe.fly(0, 2300, (near) => void cover(near));
     else if (!first) await fade(1, 0, 250);
   }

@@ -39,9 +39,22 @@ test("2nd place was closer in all six of the biggest newer storms", () => {
   says("2nd place was closer in all six that reached −200 nT or lower");
 });
 
+test("the competition's four biggest storms were split evenly", () => {
+  const big = competition.filter((d) => d.observed <= -200);
+  assert.equal(big.length, 4);
+  assert.equal(big.filter((d) => lead(d) > 0).length, 2);
+  says("The competition’s four storms that strong were split two and two");
+});
+
+test("May 2024 was the biggest of the newer storms, but not of the competition's", () => {
+  assert.equal(lowest(newer, "observed").storm, "S20240511");
+  assert.ok(lowest(competition, "observed").observed < lowest(newer, "observed").observed);
+  says("the biggest of the newer storms");
+});
+
 test("the page's detailed peak miss matches the results", () => {
   const [first, second] = misses(newer, 1);
-  says(`The winner missed by ${first} nT and 2nd place by ${second} nT`);
+  says(`1st place missed by ${first} nT and 2nd place by ${second} nT`);
 });
 
 test("the May 2024 figures match the results", () => {
@@ -50,9 +63,9 @@ test("the May 2024 figures match the results", () => {
   assert.ok(Math.abs(storm.first - 125) < 1 && Math.abs(storm.second - 55) < 1);
   says("about 125 nT short of the peak and 2nd place about 55 nT short");
   const evening = may.find((d) => d.time === "2024-05-10T21:00Z");
-  says(`Dst had reached ${nT(evening.observed)} nT, while the winner’s forecast was ${nT(evening.first)} and 2nd place’s ${nT(evening.second)}`);
+  says(`Dst had reached ${nT(evening.observed)} nT, while 1st place’s forecast was ${nT(evening.first)} and 2nd place’s ${nT(evening.second)}`);
   assert.equal(peak.time, "2024-05-11T02:00Z", "five hours later");
-  says(`2nd place was at ${nT(peak.second)} nT and the winner only ${nT(peak.first)}`);
+  says(`2nd place was at ${nT(peak.second)} nT and 1st place only ${nT(peak.first)}`);
 });
 
 test("the winner leads over all hours and trails in strong storm hours", () => {

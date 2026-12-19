@@ -133,6 +133,7 @@ summary { cursor: pointer; padding-block: 8px; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
 th, td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--line); }
 th:first-child, td:first-child { text-align: left; }
+.scroll td:first-child { white-space: nowrap; }
 /* The bars share one scale, so lengths compare across both columns. */
 .errors { margin-top: 14px; font-size: 15px; table-layout: fixed; }
 .errors th, .errors td { text-align: left; padding: 9px 12px 9px 0; border: 0; }

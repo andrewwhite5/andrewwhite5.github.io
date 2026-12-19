@@ -8,17 +8,17 @@ const BIG = -200; // storms this strong are shaded
 const NAMES = {first: "1st place", second: "2nd place"};
 const day = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
 
-// Newer storms are named by date. The competition hid its dates, so its storms are only numbered.
+// Newer storms are named by date. The competition hid its dates, so its storms are only numbered, in time order.
 function nameOf({storm}) {
   const [, y, m, d] = storm.match(/^S(\d{4})(\d\d)(\d\d)$/) ?? [];
-  return y ? day.format(Date.UTC(y, m - 1, d)) : `Competition storm ${storm.slice(1)}`;
+  return y ? day.format(Date.UTC(y, m - 1, d)) : `Storm ${storm.slice(1)}`;
 }
 
 export function stormDots(root, storms, name) {
   const data = [...storms].sort((a, b) => b.observed - a.observed); // weakest first, as drawn
   const svg = el("svg", {
     tabindex: 0, role: "img",
-    "aria-label": `Dot chart of ${data.length} ${name}. 2nd place was closer to the peak in ${data.filter((d) => lead(d) > 0).length}. 1st place missed by ${nT(peakMiss(data, "first"))} nT on average and 2nd place by ${nT(peakMiss(data, "second"))} nT.`
+    "aria-label": `Dot chart of ${data.length} ${name}. 2nd place was closer to the peak in ${data.filter((d) => lead(d) > 0).length} of them. 1st place missed by ${nT(peakMiss(data, "first"))} nT on average and 2nd place by ${nT(peakMiss(data, "second"))} nT.`
   });
   const legend = document.createElement("p");
   legend.className = "keys";
