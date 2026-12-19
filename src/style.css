@@ -93,6 +93,9 @@ button { position: absolute; top: 0; height: 44px; padding: 8px 0 0; border: 0; 
 .finding { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 .finding h2 { font-size: clamp(25px, 2.5vw, 33px); font-weight: 600; }
 .card + .card { margin-top: 24px; }
+.card.wide { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.wide .finding > * { max-width: 46em; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px clamp(24px, 4vw, 56px); }
 .caveat { color: var(--soft); font-size: 16px; }
 .open { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 18px; border-radius: 10px; background: var(--ink); color: var(--card); font-weight: 600; text-decoration: none; margin-top: auto; }
 .open:hover { background: #fff; }
@@ -140,6 +143,7 @@ footer { color: var(--dim); font-size: 14px; max-width: 78ch; padding-top: 28px;
 @media (max-width: 860px) {
   .card { grid-template-columns: minmax(0, 1fr); }
   .hero { gap: 24px; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 700px) {

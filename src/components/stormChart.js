@@ -1,19 +1,11 @@
 // Observed Dst against two models' forecasts for one storm, with a crosshair readout (pointer or arrow keys).
 import {lowest} from "./storms.js";
+import {el, fillTable, mount, nT} from "./svg.js";
 
 const LINES = {observed: "observed", first: "1st place", second: "2nd place"};
 const KEYS = Object.keys(LINES);
-const NS = "http://www.w3.org/2000/svg";
 const day = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", timeZone: "UTC"});
 const hour = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC"});
-const nT = (v) => `${v < 0 ? "−" : ""}${Math.abs(Math.round(v))}`;
-
-function el(name, attrs = {}, text) {
-  const node = document.createElementNS(NS, name);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-  if (text != null) node.textContent = text;
-  return node;
-}
 
 export function stormChart(root, rows, name) {
   const data = rows.map((d) => ({...d, t: new Date(d.time)}));
@@ -23,10 +15,7 @@ export function stormChart(root, rows, name) {
     tabindex: 0, role: "img",
     "aria-label": `Line chart of the ${name} storm. Observed Dst fell to ${nT(peaks.observed.observed)} nT. The 1st place forecast reached ${nT(peaks.first.first)} nT and 2nd place ${nT(peaks.second.second)} nT.`
   });
-  const readout = document.createElement("p");
-  readout.className = "readout";
-  root.replaceChildren(svg, readout); // replace, so a live edit doesn't add a second chart
-  let picked = null, width = 0;
+  let picked = null;
 
   function draw() {
     const w = svg.clientWidth, h = svg.clientHeight;
@@ -73,6 +62,8 @@ export function stormChart(root, rows, name) {
       : "Move across the chart to read each hour.";
   }
 
+  const readout = mount(root, svg, draw);
+
   function pick(i) {
     picked = i == null ? null : Math.max(0, Math.min(data.length - 1, i));
     draw();
@@ -89,18 +80,7 @@ export function stormChart(root, rows, name) {
     e.preventDefault();
     pick((picked ?? data.indexOf(peaks.observed)) + step);
   });
-  new ResizeObserver(() => {
-    if (svg.clientWidth !== width) {
-      width = svg.clientWidth;
-      draw();
-    }
-  }).observe(svg);
 }
 
-export function stormTable(body, rows) {
-  body.replaceChildren();
-  for (const d of rows) {
-    const tr = body.insertRow();
-    for (const v of [hour.format(new Date(d.time)), ...KEYS.map((key) => nT(d[key]))]) tr.insertCell().textContent = v;
-  }
-}
+export const stormTable = (body, rows) => fillTable(body, rows
+  .map((d) => [hour.format(new Date(d.time)), ...KEYS.map((key) => nT(d[key]))]));

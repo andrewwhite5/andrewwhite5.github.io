@@ -5,8 +5,11 @@ Run it from inside that repo:  uv run python ../portfolio-hub/scripts/export_sto
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from geomag_storm_forecast import data
+from geomag_storm_forecast.evaluate import by_target, main_measure, per_storm
+from geomag_storm_forecast.storms import storm_list
 
 OUT = Path(__file__).parents[1] / "src" / "data" / "storms.json"
 MODELS = {"first": "bilstm", "second": "cnn2"}
@@ -28,32 +31,64 @@ for key, folder in MODELS.items():
     forecast[key] = (sum(f["t1"] for f in files) / 5).shift(1, freq="h")  # issued an hour before the hour it describes
 
 storms = pd.read_csv("results/storm_list.csv")
-per_storm = pd.read_csv("results/per_storm_all_models.csv").query("horizon == 't+1'")
+per_storm_scores = pd.read_csv("results/per_storm_all_models.csv")
 overall = pd.read_csv("results/overall_all_models.csv", index_col=0).rename_axis("model").reset_index()
 
 
-def window(low):
-    hours = pd.date_range(pd.Timestamp(low) - pd.Timedelta("24h"), pd.Timestamp(low) + pd.Timedelta("72h"), freq="h")
-    return [{"time": f"{t:%Y-%m-%dT%H:%MZ}", "observed": int(dst[t]),
-             **{key: round(float(f[t]), 1) for key, f in forecast.items()}} for t in hours]
+def peaks(scores):
+    """How far each model's t+1 forecast peak was from the real one, for each storm, averaged over the five runs."""
+    rows = []
+    for storm, group in scores.query("horizon == 't+1'").groupby("storm_id"):
+        miss = {key: round(float(runs(group, model)["peak_error"].abs().mean()), 2) for key, model in MODELS.items()}
+        rows.append({"storm": storm, "observed": int(group["obs_min"].iloc[0]), **miss})
+    return rows
 
 
-def around(start, end):
-    return window(dst[start:end].idxmin())
+def competition_scores():
+    """The competition's test file, scored with the same storm rule and peak measure as the newer storms.
+
+    Its three periods have no real dates, so each gets a made-up start year and its storms are only numbered.
+    """
+    second = [pd.read_csv(f"models/cnn2/seed{s}/private_test_predictions.csv") for s in range(5)]
+    first = [np.load(f"models/bilstm/seed{s}/competition_forecasts.npy") for s in range(5)]
+    truth = second[0]
+    saved = json.loads(Path("results/port_check_bilstm.json").read_text())["seeds"]
+    for s, f in enumerate(first):  # proves the two files list the same hours in the same order
+        rmse = float(np.sqrt(np.nanmean((f - truth[["y0", "y1"]].to_numpy()) ** 2)))
+        assert abs(rmse - saved[str(s)]["competition_test_rmse"]) < 0.001
+    tables = []
+    for i, period in enumerate(sorted(truth["period"].unique())):
+        rows = (truth["period"] == period).to_numpy()
+        time = pd.DatetimeIndex(pd.Timestamp(f"{1900 + 50 * i}-01-01") + pd.to_timedelta(truth["timedelta"][rows]))
+        observed = pd.Series(truth["y0"].to_numpy()[rows], index=time)
+        forecasts = {f"bilstm_seed{s}": by_target(pd.DataFrame(f[rows], index=time, columns=["t0", "t1"])) for s, f in enumerate(first)}
+        forecasts |= {f"cnn2_seed{s}": by_target(f.loc[rows, ["t0", "t1"]].set_index(time)) for s, f in enumerate(second)}
+        tables.append(per_storm(observed, forecasts, storm_list(observed)))
+    return pd.concat(tables)
 
 
-peaks = []
-for storm, rows in per_storm.groupby("storm_id"):
-    miss = {key: round(float(runs(rows, model)["peak_error"].abs().mean()), 2) for key, model in MODELS.items()}
-    peaks.append({"storm": storm, "observed": int(rows["obs_min"].iloc[0]), **miss})
-assert len(peaks) == len(storms)
+def clear(scores):
+    return main_measure(scores, list(range(5)), "bilstm", "cnn2", ("second", "first"))["t+1"]
+
+
+low = dst["2024-05-10":"2024-05-12"].idxmin()
+hours = pd.date_range(low - pd.Timedelta("24h"), low + pd.Timedelta("72h"), freq="h")
+may = [{"time": f"{t:%Y-%m-%dT%H:%MZ}", "observed": int(dst[t]),
+        **{key: round(float(f[t]), 1) for key, f in forecast.items()}} for t in hours]
+
+older = competition_scores()
+newer, competition = peaks(per_storm_scores), peaks(older)
+for i, row in enumerate(competition, 1):
+    row["storm"] = f"C{i}"
+assert len(newer) == len(storms)
 
 errors = []
 for model, key, sees in METHODS:
     mean = runs(overall, model)[["rmse_all", "rmse_dst<=-100"]].mean()
-    errors.append({"id": key, "all": round(mean.iloc[0], 1), "strong": round(mean.iloc[1], 1), "seesDst": sees})
+    errors.append({"id": key, "all": round(float(mean.iloc[0]), 1), "strong": round(float(mean.iloc[1]), 1), "seesDst": sees})
 
-result = {"may": around("2024-05-10", "2024-05-12"), "october": around("2024-10-10", "2024-10-12"), "peaks": peaks, "errors": errors}
+result = {"may": may, "newer": newer, "competition": competition, "errors": errors}
 lines = [f' "{name}": [\n  ' + ",\n  ".join(json.dumps(row) for row in rows) + "\n ]" for name, rows in result.items()]
 OUT.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf8", newline="\n")
-print(errors)
+for name, scores in {"newer": per_storm_scores[per_storm_scores["model"].str.contains("seed\\d")], "competition": older}.items():
+    print(name, clear(scores))

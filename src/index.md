@@ -35,13 +35,35 @@ title: Andrew White
 <svg class="trees" aria-hidden="true"><path class="far"/><path class="near"/></svg>
 </header>
 <main class="ground">
+<article class="card wide">
+<div class="finding">
+<h2>The competition couldn’t tell its top two models apart in big storms. Newer storms did.</h2>
+<p>NOAA’s MagNet competition ranked models that forecast geomagnetic storms from the solar wind. I retrained its top two and compared them storm by storm: how far was each forecast’s peak from the real one, in nT? Each dot is one storm.</p>
+</div>
+<div class="pair">
+<figure>
+<figcaption>38 storms in the competition’s test data</figcaption>
+<div class="chart" id="competition"></div>
+<details><summary>Show the numbers</summary><div class="scroll"><table><thead><tr><th>Storm</th><th>Lowest Dst</th><th>1st place missed by</th><th>2nd place missed by</th></tr></thead><tbody id="competitionNumbers"></tbody></table></div></details>
+</figure>
+<figure>
+<figcaption>27 storms from 2021 to October 2026</figcaption>
+<div class="chart" id="newer"></div>
+<details><summary>Show the numbers</summary><div class="scroll"><table><thead><tr><th>Storm</th><th>Lowest Dst</th><th>1st place missed by</th><th>2nd place missed by</th></tr></thead><tbody id="newerNumbers"></tbody></table></div></details>
+</figure>
+</div>
+<div class="finding">
+<p>In the competition’s storms, the two were about even: 1st place missed the peak by 38 nT on average and 2nd place by 39 nT. Each was closer in half of them. In the newer storms, 1st place missed by 37 nT and 2nd place by 27 nT, and 2nd place was closer in all six that reached −200 nT or lower.</p>
+<p class="caveat">I set the rule for comparing them on the newer storms before scoring the winner there. I only looked at the competition’s storms, and at the six biggest, after seeing the results. I don’t know what caused the change.</p>
+<a class="open" href="https://github.com/andrewwhite5/geomag-storm-forecast">See the geomagnetic storm audit on GitHub</a>
+</div>
+</article>
 <article class="card">
 <div class="finding">
-<h2>The model that won a storm forecasting competition struggled with the biggest storms</h2>
-<p>I retrained the top two models from NOAA’s MagNet competition and scored them on the 27 big geomagnetic storms from 2021 to October 2026. In May 2024, the biggest of them, the winner’s one-hour-ahead forecast fell about 125 nT short of the peak, and 2nd place about 55 nT short.</p>
-<p>In the six storms that reached −200 nT or lower, the winner missed the peak by 76 nT on average, against 41 nT for 2nd place. In the other 21, the two were close, at 26 and 23 nT.</p>
-<p class="caveat">I looked at this split after seeing the results, so it’s a description, not a test.</p>
-<a class="open" href="https://github.com/andrewwhite5/geomag-storm-forecast">See the geomagnetic storm audit on GitHub</a>
+<h2>In May 2024, the storm outran both models</h2>
+<p>This was the biggest storm of the period. At 21:00 UTC on 10 May, Dst had reached −277 nT, while the winner’s forecast was −139 and 2nd place’s −127. At the peak five hours later, 2nd place was at −309 nT and the winner only −215.</p>
+<p>Both forecasts kept falling after the peak had passed. At its deepest, the winner’s ended up about 125 nT short of the peak and 2nd place about 55 nT short.</p>
+<p class="caveat">These are one-hour-ahead forecasts made from NASA’s cleaned-up solar wind data, so they don’t show how the models would do live.</p>
 </div>
 <figure>
 <figcaption>Dst during the May 2024 storm, in nT <span class="keys"><span class="key"><i class="observed"></i>Observed</span> <span class="key"><i class="first"></i>1st place</span> <span class="key"><i class="second"></i>2nd place</span></span></figcaption>
@@ -51,27 +73,14 @@ title: Andrew White
 </article>
 <article class="card">
 <div class="finding">
-<h2>The winner leads on average, but not in strong storms</h2>
-<p>Strong storm hours, at −100 nT or lower, are only about 0.6% of the hours scored. A model can do badly in them and still post a good overall score.</p>
-<p>Before scoring the winner, I set a rule for comparing the two: how far each forecast’s peak was from the real one, over all 27 storms. The winner missed by 36.9 nT and 2nd place by 27.2 nT. The true gap could be anywhere from 1 to 19 nT. That leaves out zero, so it counts as a clear difference.</p>
-<p class="caveat">On the competition’s own test data, the winner was slightly better in strong storm hours too. I don’t know why that flipped on the newer storms.</p>
+<h2>The overall score hid the difference</h2>
+<p>Across all hours since 2021, the winner is still slightly ahead. But strong storm hours, at −100 nT or lower, are only about 0.6% of them. A model can do badly there and still post a good overall score.</p>
+<p>My rule looked at the peak of every newer storm instead. The winner missed by 36.9 nT and 2nd place by 27.2 nT. With only 27 storms, the true gap could be anywhere from 1 to 19 nT. That leaves out zero, so it counts as a clear difference.</p>
 </div>
 <figure>
 <figcaption>Typical forecast error (RMSE), in nT. Lower is better.</figcaption>
 <table class="errors"><thead><tr><th>Method</th><th>All hours</th><th>Strong storm hours</th></tr></thead><tbody id="errors"></tbody></table>
 <p class="readout">The bottom two start from the latest measured Dst, which the models never see, so comparing the two groups isn’t like for like.</p>
-</figure>
-</article>
-<article class="card">
-<div class="finding">
-<h2>In October 2024, 2nd place got closer to the peak but later</h2>
-<p>Its forecast came within about 12 nT of the storm’s full strength, but its lowest point was five hours after the real one. The winner fell about 46 nT short and was two hours late.</p>
-<p class="caveat">These scores use NASA’s cleaned-up solar wind data, so they don’t show how the models would do live.</p>
-</div>
-<figure>
-<figcaption>Dst during the October 2024 storm, in nT <span class="keys"><span class="key"><i class="observed"></i>Observed</span> <span class="key"><i class="first"></i>1st place</span> <span class="key"><i class="second"></i>2nd place</span></span></figcaption>
-<div class="chart" id="october"></div>
-<details><summary>Show the numbers</summary><div class="scroll"><table><thead><tr><th>Hour (UTC)</th><th>Observed</th><th>1st place</th><th>2nd place</th></tr></thead><tbody id="octoberNumbers"></tbody></table></div></details>
 </figure>
 </article>
 <footer>
@@ -86,6 +95,7 @@ import {sky} from "./components/sky.js";
 import {earth} from "./components/earth.js";
 import {trees} from "./components/trees.js";
 import {stormChart, stormTable} from "./components/stormChart.js";
+import {dotsTable, stormDots} from "./components/stormDots.js";
 import {errorBars} from "./components/errorBars.js";
 import {lowest} from "./components/storms.js";
 import {linkTo, projectAt, projects} from "./projects.js";
@@ -145,9 +155,11 @@ $("latest").onclick = showLatest;
 $("storm").onclick = showPeak;
 for (const id of ["dst", "latest", "storm"]) $(id).disabled = false;
 showLatest();
-for (const [id, name] of [["may", "May 2024"], ["october", "October 2024"]]) {
-  stormChart($(id), results[id], name);
-  stormTable($(`${id}Numbers`), results[id]);
+stormChart($("may"), results.may, "May 2024");
+stormTable($("mayNumbers"), results.may);
+for (const [id, name] of [["competition", "storms in the competition’s test data"], ["newer", "storms from 2021 to October 2026"]]) {
+  stormDots($(id), results[id], name);
+  dotsTable($(`${id}Numbers`), results[id]);
 }
 errorBars($("errors"), results.errors);
 
