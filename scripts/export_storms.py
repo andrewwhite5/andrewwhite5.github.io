@@ -1,5 +1,9 @@
 """Writes src/data/storms.json from the geomag-storm-forecast repo's results.
 
+The storm charts use the live satellite test: the same trained models run on archived real-time satellite
+readings, the kind of data they were trained and judged on in the competition. The error table covers every
+hour since 2021, which only NASA's OMNI data does.
+
 Run it from inside that repo:  uv run python ../portfolio-hub/scripts/export_storms.py
 """
 import json
@@ -27,11 +31,12 @@ def runs(table, model):
 dst = data.kyoto_dst()
 forecast = {}
 for key, folder in MODELS.items():
-    files = [pd.read_csv(f"models/{folder}/seed{s}/omni_forecasts.csv", index_col=0, parse_dates=True) for s in range(5)]
+    files = [pd.read_csv(f"models/{folder}/seed{s}/live_forecasts.csv", index_col=0, parse_dates=True) for s in range(5)]
     forecast[key] = (sum(f["t1"] for f in files) / 5).shift(1, freq="h")  # issued an hour before the hour it describes
 
 storms = pd.read_csv("results/storm_list.csv")
 per_storm_scores = pd.read_csv("results/per_storm_all_models.csv")
+live = pd.read_csv("results/live_test_per_storm.csv")
 overall = pd.read_csv("results/overall_all_models.csv", index_col=0).rename_axis("model").reset_index()
 
 
@@ -77,7 +82,15 @@ may = [{"time": f"{t:%Y-%m-%dT%H:%MZ}", "observed": int(dst[t]),
         **{key: round(float(f[t]), 1) for key, f in forecast.items()}} for t in hours]
 
 older = competition_scores()
-newer, competition = peaks(per_storm_scores), peaks(older)
+competition = peaks(older)
+# The rule set in advance (average peak miss, with a 95% range from resampling storms), on each kind of input
+tested = json.loads(Path("results/live_test.json").read_text())["first_vs_second_place"]
+rule = {source: {"first": round(t["all_27"]["first_place"], 1), "second": round(t["all_27"]["second_place"], 1),
+                 "low": round(t["all_27"]["ci95"][0], 1), "high": round(t["all_27"]["ci95"][1], 1)}
+        for source, t in {"nasa": tested["omni"], "satellites": tested["live"]}.items()}
+newer = [{"storm": row.storm_id, "observed": int(row.min_dst),
+          "first": round(float(row.first_place_live), 2), "second": round(float(row.second_place_live), 2)}
+         for row in live.itertuples()]
 for i, row in enumerate(competition, 1):
     row["storm"] = f"C{i}"
 assert len(newer) == len(storms)
@@ -89,6 +102,7 @@ for model, key, sees in METHODS:
 
 result = {"may": may, "newer": newer, "competition": competition, "errors": errors}
 lines = [f' "{name}": [\n  ' + ",\n  ".join(json.dumps(row) for row in rows) + "\n ]" for name, rows in result.items()]
+lines.append(f' "rule": {json.dumps(rule)}')
 OUT.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf8", newline="\n")
-for name, scores in {"newer": per_storm_scores[per_storm_scores["model"].str.contains("seed\\d")], "competition": older}.items():
-    print(name, clear(scores))
+print("competition", clear(older))
+print("rule", rule)

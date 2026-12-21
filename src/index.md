@@ -38,7 +38,7 @@ title: Andrew White
 <article class="card wide">
 <div class="finding">
 <h2>The 2nd-place model handled big storms better</h2>
-<p>NOAA’s MagNet competition ranked models that forecast geomagnetic storms from the solar wind. I retrained its top two and checked how far each one’s forecast missed the peak of every storm.</p>
+<p>NOAA’s MagNet competition ranked models that forecast geomagnetic storms from the solar wind. I retrained its top two and checked how far each one’s forecast missed the peak of every storm. Both charts use the same kind of input the models were trained on: real-time readings from the satellites that watch the solar wind.</p>
 <p><strong>How to read the charts:</strong> each storm has two dots, one for each model. The lower the dot, the smaller the miss, in nanoteslas (nT).</p>
 </div>
 <div class="pair">
@@ -54,17 +54,18 @@ title: Andrew White
 </figure>
 </div>
 <div class="finding">
-<p>In the competition’s storms, the two were about even: 1st place missed the peak by 38 nT on average and 2nd place by 39 nT. Each was closer in half of them. In the newer storms, 1st place missed by 37 nT and 2nd place by 27 nT, and 2nd place was closer in all six that reached −200 nT or lower. The competition’s four storms that strong were split two and two.</p>
-<p class="caveat">I set the rule for comparing the models on the newer storms before scoring 1st place there. I only looked at the competition’s storms, and at the biggest ones on their own, after seeing those results. I don’t know why the gap only shows up in the newer storms.</p>
+<p>In the competition’s storms, the two were about even: 1st place missed the peak by 38 nT on average and 2nd place by 39 nT. Each was closer in half of them. In the newer storms, 2nd place missed by 28 nT on average and 1st place by 34. With only 27 storms, the true gap could be anywhere from −2 to 15 nT, so that isn’t a clear difference.</p>
+<p>The biggest storms are where they differ most. In the six that reached −200 nT or lower, 1st place missed by 67 nT on average and 2nd place by 40, and 2nd place was closer in four of them. The competition’s four storms that strong were split two and two.</p>
+<p class="caveat">I only looked at the storms of −200 nT or lower on their own after seeing the results, so that split describes what happened rather than testing it. Six storms are also too few to be sure.</p>
 <a class="open" href="https://github.com/andrewwhite5/geomag-storm-forecast">See the geomagnetic storm audit on GitHub</a>
 </div>
 </article>
 <article class="card">
 <div class="finding">
-<h2>In May 2024, the storm outran both models</h2>
-<p>This was the biggest of the newer storms. At 21:00 UTC on 10 May, Dst had reached −277 nT, while 1st place’s forecast was −139 and 2nd place’s −127. At the peak five hours later, 2nd place was at −309 nT and 1st place only −215.</p>
-<p>Both forecasts kept falling after the peak had passed. At their deepest, 1st place was about 125 nT short of the peak and 2nd place about 55 nT short.</p>
-<p class="caveat">These are one-hour-ahead forecasts made from NASA’s cleaned-up solar wind data (OMNI), so they don’t show how the models would do live. Both also run about an hour late on that data, which they didn’t on the competition’s, probably because OMNI’s times are shifted to when the wind reaches Earth. Even an hour earlier, both would have fallen well short.</p>
+<h2>In May 2024, 2nd place came much closer to the peak</h2>
+<p>This was the biggest of the newer storms, reaching −406 nT at 02:00 UTC on 11 May. Both models followed Dst down as it fell. 1st place bottomed out at −311 nT three hours before the peak, then eased off while the storm kept deepening.</p>
+<p>At their deepest, 2nd place was about 29 nT short of the peak and 1st place about 95 nT short.</p>
+<p class="caveat">These are one-hour-ahead forecasts, run afterwards on the satellites’ archived real-time readings, the same kind of data the models were trained on.</p>
 </div>
 <figure>
 <figcaption>Dst during the May 2024 storm, in nT <span class="keys"><span class="key"><i class="observed"></i>Observed</span> <span class="key"><i class="first"></i>1st place</span> <span class="key"><i class="second"></i>2nd place</span></span></figcaption>
@@ -76,7 +77,8 @@ title: Andrew White
 <div class="finding">
 <h2>The overall score hid the difference</h2>
 <p>Across all hours since 2021, 1st place is still slightly ahead. But strong storm hours, at −100 nT or lower, are only about 0.6% of them. A model can do badly there and still post a good overall score.</p>
-<p>My rule looked at the peak of every newer storm instead. 1st place missed by 36.9 nT and 2nd place by 27.2 nT. With only 27 storms, the true gap could be anywhere from 1 to 19 nT. That leaves out zero, so it counts as a clear difference.</p>
+<p>I set a rule in advance for comparing the two at storm peaks. On NASA’s data, 1st place missed by 36.9 nT and 2nd place by 27.2, and the true gap was somewhere from 1 to 19 nT: a clear difference. But NASA shifts its times to when the solar wind reaches Earth, about an hour later than the satellite readings the models were trained on. On those satellite readings, the gap shrinks to 6.3 nT and is no longer clear.</p>
+<p class="caveat">The table uses NASA’s data, because it’s the only kind that covers every hour since 2021.</p>
 </div>
 <figure>
 <figcaption>Typical forecast error (RMSE), in nT. Lower is better.</figcaption>
@@ -85,7 +87,7 @@ title: Andrew White
 </figure>
 </article>
 <footer>
-<p>Dst comes from the <a href="https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html">WDC for Geomagnetism, Kyoto</a>. The latest reading is taken from <a href="https://services.swpc.noaa.gov/products/kyoto-dst.json">NOAA’s copy of the Kyoto feed</a>, and the storm values are provisional. Model forecasts and scores are averages of five training runs. The models are by Ammar Ali (1st place) and Belinda Trotta (2nd place), and the physics formula is from O’Brien and McPherron (2000). The <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/">day</a> and <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">night</a> images of Earth are from NASA Earth Observatory.</p>
+<p>Dst comes from the <a href="https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html">WDC for Geomagnetism, Kyoto</a>. The latest reading is taken from <a href="https://services.swpc.noaa.gov/products/kyoto-dst.json">NOAA’s copy of the Kyoto feed</a>, and the storm values are provisional. Model forecasts and scores are averages of five training runs. The real-time solar wind readings are from NOAA’s DSCOVR and NASA’s ACE satellites, and the cleaned-up data is NASA’s OMNI. The models are by Ammar Ali (1st place) and Belinda Trotta (2nd place), and the physics formula is from O’Brien and McPherron (2000). The <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/">day</a> and <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">night</a> images of Earth are from NASA Earth Observatory.</p>
 </footer>
 </main>
 </div>
