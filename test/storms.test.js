@@ -31,7 +31,7 @@ test("the competition's storms: about even, each closer in half, the four bigges
   says("Each was closer in half of them");
   assert.equal(big(competition).length, 4);
   assert.equal(big(competition).filter((d) => lead(d) > 0).length, 2);
-  says("The competition’s four storms that strong were split two and two");
+  says(`In the competition’s four storms that strong, each was closer in two, and 1st place did better on average: ${average(big(competition), "first")} nT against ${average(big(competition), "second")}`);
 });
 
 test("the newer storms: the averages, and how unsure the gap is", () => {
@@ -47,6 +47,13 @@ test("the six biggest newer storms", () => {
   assert.equal(six.length, 6);
   says(`In the ${words[six.length]} that reached −200 nT or lower, 1st place missed by ${average(six, "first")} nT on average and 2nd place by ${average(six, "second")}`);
   says(`2nd place was closer in ${words[six.filter((d) => lead(d) > 0).length]} of them`);
+});
+
+test("the title holds for all ten of the biggest storms together", () => {
+  const ten = [...big(newer), ...big(competition)];
+  assert.equal(ten.length, 10);
+  assert.ok(peakMiss(ten, "second") < peakMiss(ten, "first"));
+  says(`Across all ten, 2nd place missed by ${average(ten, "second")} nT and 1st place by ${average(ten, "first")}`);
 });
 
 test("the rule set in advance found a clear gap on NASA's data, but not on the satellites' data", () => {
@@ -88,4 +95,11 @@ test("the May 2024 figures match the results", () => {
 test("1st place leads over all hours and trails in strong storm hours", () => {
   const [first, second] = ["first", "second"].map((id) => errors.find((d) => d.id === id));
   assert.ok(first.all < second.all && first.strong > second.strong);
+});
+
+test("each heading sits with the chart that backs it up", () => {
+  const card = (heading) => page.split("<article").find((d) => d.includes(`<h2>${heading}</h2>`)) ?? "";
+  assert.ok(card("The 2nd-place model handled the biggest storms better").includes('id="newer"'));
+  assert.ok(card("Only the original test shows a clear gap").includes('id="gap"'));
+  assert.ok(card("The overall score says little about big storms").includes('id="errors"'));
 });
