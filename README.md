@@ -39,4 +39,5 @@ npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading, proje
 ## Before publishing
 
 - Remove the `noindex` line in `observablehq.config.js`.
+- Set up an hourly rebuild, so the saved Dst reading stays fresh.
 - Provisional Dst from Kyoto is for non-commercial use.
