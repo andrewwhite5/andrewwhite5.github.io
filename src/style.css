@@ -117,6 +117,11 @@ figcaption { font-weight: 600; font-size: 16px; display: flex; flex-wrap: wrap; 
 .big { fill: rgb(238 242 230 / 0.06); }
 .gap { stroke: #5b6d65; stroke-width: 2; }
 .gap.picked { stroke: var(--ink); }
+.zero { stroke: var(--soft); }
+.range { stroke: var(--second); stroke-width: 3; stroke-linecap: round; }
+.dot.unclear { fill: var(--card); stroke: var(--second); stroke-width: 3; }
+.chart .name { fill: var(--ink); paint-order: stroke; stroke: var(--card); stroke-width: 5px; }
+.stack { display: grid; gap: 32px; align-content: start; }
 .key.round i { width: 11px; height: 11px; border-radius: 50%; }
 .chart > .keys { margin-top: 6px; }
 .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }

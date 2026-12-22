@@ -83,11 +83,14 @@ may = [{"time": f"{t:%Y-%m-%dT%H:%MZ}", "observed": int(dst[t]),
 
 older = competition_scores()
 competition = peaks(older)
-# The rule set in advance (average peak miss, with a 95% range from resampling storms), on each kind of input
+# The rule set in advance (average peak miss, with a 95% range from resampling storms), on five versions of the test
 tested = json.loads(Path("results/live_test.json").read_text())["first_vs_second_place"]
-rule = {source: {"first": round(t["all_27"]["first_place"], 1), "second": round(t["all_27"]["second_place"], 1),
-                 "low": round(t["all_27"]["ci95"][0], 1), "high": round(t["all_27"]["ci95"][1], 1)}
-        for source, t in {"nasa": tested["omni"], "satellites": tested["live"]}.items()}
+versions = {"nasa": tested["omni"]["all_27"], "nasaUnshifted": tested["omni_unshifted"]["all_27"],
+            "satellites": tested["live"]["all_27"], "satellitesStrict": tested["live_strict"]["all_27"],
+            "satellitesBest": tested["live"]["good_dscovr_21"]}
+rule = [{"id": key, "storms": t["storms"], "first": round(t["first_place"], 1), "second": round(t["second_place"], 1),
+         "gap": round(t["difference"], 1), "low": round(t["ci95"][0], 1), "high": round(t["ci95"][1], 1),
+         "clear": t["clear_difference"]} for key, t in versions.items()]
 newer = [{"storm": row.storm_id, "observed": int(row.min_dst),
           "first": round(float(row.first_place_live), 2), "second": round(float(row.second_place_live), 2)}
          for row in live.itertuples()]
@@ -100,9 +103,8 @@ for model, key, sees in METHODS:
     mean = runs(overall, model)[["rmse_all", "rmse_dst<=-100"]].mean()
     errors.append({"id": key, "all": round(float(mean.iloc[0]), 1), "strong": round(float(mean.iloc[1]), 1), "seesDst": sees})
 
-result = {"may": may, "newer": newer, "competition": competition, "errors": errors}
+result = {"may": may, "newer": newer, "competition": competition, "errors": errors, "rule": rule}
 lines = [f' "{name}": [\n  ' + ",\n  ".join(json.dumps(row) for row in rows) + "\n ]" for name, rows in result.items()]
-lines.append(f' "rule": {json.dumps(rule)}')
 OUT.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf8", newline="\n")
 print("competition", clear(older))
-print("rule", rule)
+print(*rule, sep="\n")

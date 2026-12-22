@@ -75,16 +75,23 @@ title: Andrew White
 </article>
 <article class="card">
 <div class="finding">
-<h2>The overall score hid the difference</h2>
+<h2>The overall score says little about big storms</h2>
 <p>Across all hours since 2021, 1st place is still slightly ahead. But strong storm hours, at −100 nT or lower, are only about 0.6% of them. A model can do badly there and still post a good overall score.</p>
 <p>I set a rule in advance for comparing the two at storm peaks. On NASA’s data, 1st place missed by 36.9 nT and 2nd place by 27.2, and the true gap was somewhere from 1 to 19 nT: a clear difference. But NASA shifts its times to when the solar wind reaches Earth, about an hour later than the satellite readings the models were trained on. On those satellite readings, the gap shrinks to 6.3 nT and is no longer clear.</p>
+<p>2nd place came closer on average in all five versions of the test, but only the original shows a clear gap.</p>
 <p class="caveat">The table uses NASA’s data, because it’s the only kind that covers every hour since 2021.</p>
 </div>
+<div class="stack">
 <figure>
 <figcaption>Typical forecast error (RMSE), in nT. Lower is better.</figcaption>
 <table class="errors"><thead><tr><th>Method</th><th>All hours</th><th>Strong storm hours</th></tr></thead><tbody id="errors"></tbody></table>
 <p class="readout">The bottom two start from the latest measured Dst, which the models never see, so comparing the two groups isn’t like for like.</p>
 </figure>
+<figure>
+<figcaption>How much closer 2nd place came to storm peaks, in nT</figcaption>
+<div class="chart" id="gap"></div>
+</figure>
+</div>
 </article>
 <footer>
 <p>Dst comes from the <a href="https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html">WDC for Geomagnetism, Kyoto</a>. The latest reading is taken from <a href="https://services.swpc.noaa.gov/products/kyoto-dst.json">NOAA’s copy of the Kyoto feed</a>, and the storm values are provisional. Model forecasts and scores are averages of five training runs. The real-time solar wind readings are from NOAA’s DSCOVR and NASA’s ACE satellites, and the cleaned-up data is NASA’s OMNI. The models are by Ammar Ali (1st place) and Belinda Trotta (2nd place), and the physics formula is from O’Brien and McPherron (2000). The <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/">day</a> and <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">night</a> images of Earth are from NASA Earth Observatory.</p>
@@ -100,6 +107,7 @@ import {trees, treetops} from "./components/trees.js";
 import {stormChart, stormTable} from "./components/stormChart.js";
 import {dotsTable, stormDots} from "./components/stormDots.js";
 import {errorBars} from "./components/errorBars.js";
+import {gapChart} from "./components/gapChart.js";
 import {lowest} from "./components/storms.js";
 import {linkTo, projectAt, projects} from "./projects.js";
 
@@ -165,6 +173,7 @@ for (const [id, name] of [["competition", "storms in the competition’s test da
   dotsTable($(`${id}Numbers`), results[id]);
 }
 errorBars($("errors"), results.errors);
+gapChart($("gap"), results.rule);
 
 // Two views, chosen by the address: Earth, or one project. The haze hides the switch between them.
 const calm = matchMedia("(prefers-reduced-motion: reduce)");

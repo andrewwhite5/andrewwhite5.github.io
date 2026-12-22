@@ -174,5 +174,11 @@
   {"id": "formula", "all": 5.8, "strong": 27.8, "seesDst": true},
   {"id": "persistence", "all": 6.4, "strong": 33.4, "seesDst": true}
  ],
- "rule": {"nasa": {"first": 36.9, "second": 27.2, "low": 1.1, "high": 19.2}, "satellites": {"first": 34.2, "second": 27.9, "low": -1.9, "high": 15.2}}
+ "rule": [
+  {"id": "nasa", "storms": 27, "first": 36.9, "second": 27.2, "gap": 9.7, "low": 1.1, "high": 19.2, "clear": true},
+  {"id": "nasaUnshifted", "storms": 27, "first": 35.6, "second": 27.2, "gap": 8.5, "low": -0.6, "high": 18.5, "clear": false},
+  {"id": "satellites", "storms": 27, "first": 34.2, "second": 27.9, "gap": 6.3, "low": -1.9, "high": 15.2, "clear": false},
+  {"id": "satellitesStrict", "storms": 27, "first": 34.0, "second": 28.0, "gap": 6.1, "low": -2.1, "high": 14.9, "clear": false},
+  {"id": "satellitesBest", "storms": 21, "first": 29.3, "second": 25.4, "gap": 3.9, "low": -5.5, "high": 14.1, "clear": false}
+ ]
 }

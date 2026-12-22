@@ -2,9 +2,11 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {lead, lowest, peakMiss} from "../src/components/storms.js";
+import {SCALE, VERSIONS} from "../src/components/gapChart.js";
 import {nT} from "../src/components/svg.js";
 
 const {may, newer, competition, errors, rule} = JSON.parse(readFileSync("src/data/storms.json", "utf8"));
+const version = (id) => rule.find((d) => d.id === id);
 const page = readFileSync("src/index.md", "utf8");
 const says = (text) => assert.ok(page.includes(text), `the page should say "${text}"`);
 const average = (storms, model) => nT(peakMiss(storms, model));
@@ -34,7 +36,7 @@ test("the competition's storms: about even, each closer in half, the four bigges
 
 test("the newer storms: the averages, and how unsure the gap is", () => {
   says(`2nd place missed by ${average(newer, "second")} nT on average and 1st place by ${average(newer, "first")}`);
-  const {first, second, low, high} = rule.satellites;
+  const {first, second, low, high} = version("satellites");
   assert.ok(Math.abs(first - peakMiss(newer, "first")) < 0.1 && Math.abs(second - peakMiss(newer, "second")) < 0.1);
   assert.ok(low < 0 && high > 0, "the range includes zero");
   says(`anywhere from ${nT(low)} to ${nT(high)} nT`);
@@ -48,10 +50,26 @@ test("the six biggest newer storms", () => {
 });
 
 test("the rule set in advance found a clear gap on NASA's data, but not on the satellites' data", () => {
-  const {nasa, satellites} = rule;
+  const [nasa, satellites] = [version("nasa"), version("satellites")];
   assert.ok(nasa.low > 0 && satellites.low < 0);
   says(`On NASA’s data, 1st place missed by ${nasa.first} nT and 2nd place by ${nasa.second}, and the true gap was somewhere from ${Math.round(nasa.low)} to ${Math.round(nasa.high)} nT`);
-  says(`the gap shrinks to ${(satellites.first - satellites.second).toFixed(1)} nT`);
+  says(`the gap shrinks to ${satellites.gap.toFixed(1)} nT`);
+});
+
+test("2nd place leads in all five versions of the test, but only the original shows a clear gap", () => {
+  assert.equal(rule.length, 5);
+  assert.ok(rule.every((d) => d.gap > 0));
+  assert.deepEqual(rule.filter((d) => d.clear).map((d) => d.id), ["nasa"]);
+  for (const d of rule) assert.equal(d.clear, d.low > 0 || d.high < 0, "clear means the range leaves out zero");
+  says("2nd place came closer on average in all five versions of the test, but only the original shows a clear gap");
+});
+
+test("the gap chart names every version and its scale fits every range", () => {
+  for (const d of rule) {
+    assert.ok(VERSIONS[d.id], `${d.id} needs a name`);
+    assert.ok(d.low >= SCALE[0] && d.high <= SCALE.at(-1));
+  }
+  assert.ok(VERSIONS.satellitesBest.includes(version("satellitesBest").storms));
 });
 
 test("the May 2024 figures match the results", () => {
