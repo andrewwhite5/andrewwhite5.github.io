@@ -164,7 +164,7 @@ const showPeak = () => show(peak, "May 2024 peak, 11 May, 02:00 UTC");
 slider.oninput = () => {
   const dst = slider.value === "0" ? 0 : -slider.value;
   if (dst === peak) showPeak();
-  else show(dst, "Your choice, not a reading");
+  else show(dst, "Simulated Dst");
 };
 $("latest").onclick = showLatest;
 $("storm").onclick = showPeak;
