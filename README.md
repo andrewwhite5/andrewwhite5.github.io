@@ -19,6 +19,7 @@ npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading, proje
 - `src/projects.js`: the list of projects, which their links, labels and titles come from
 - `src/components/earth.js`: the 3D Earth, the aurora ring and the zoom, using three.js
 - `src/images/icon.png`: the AW icon shown in browser tabs
+- `src/images/share.jpg`: the picture apps show when someone shares a link to the site
 - `src/images/earth-night.jpg`: NASA Earth Observatory's Black Marble 2016, shrunk to 4096 by 2048
 - `src/images/earth-day.jpg`: NASA's Blue Marble Next Generation for December 2004, shrunk to 4096 by 2048
 - `src/components/dst.js`: storm levels, storm strength, and how far the aurora reaches and how thick it is for a given Dst and local time
