@@ -7,7 +7,7 @@ title: Andrew White
 <a class="pointer" id="pointer" tabindex="-1" aria-hidden="true"><span></span></a>
 <div class="front">
 <h1>Andrew White</h1>
-<blockquote><p>“The purpose of computing is insight, not numbers.”</p><cite>Richard Hamming</cite></blockquote>
+<p>A collection of my data projects.</p>
 <nav aria-label="Projects"><h2>Projects</h2><div id="projectLinks"></div></nav>
 </div>
 <div id="spaceSlot">

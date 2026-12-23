@@ -189,7 +189,7 @@ export function earth(box, pointer, images, startDst) {
     camera.aspect = w / h;
     far = 4;
     if (camera.aspect <= 1.1) {
-      // Narrow screens: fit the globe between the quote with the label below it and the panel, about 245px each.
+      // Narrow screens: fit the globe between the tagline with the label below it and the panel, about 245px each.
       const radius = Math.min(w * 0.42, Math.max(80, (h - 490) / 2));
       far = 1 / Math.sin(Math.atan((radius / (h / 2)) * Math.tan((camera.fov / 2) * RAD)));
     }

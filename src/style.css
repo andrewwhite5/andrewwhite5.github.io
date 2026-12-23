@@ -32,8 +32,7 @@ html[data-view="project"] .space { visibility: hidden; }
 .front { position: absolute; left: max(5vw, 16px); top: clamp(28px, 7vh, 72px); pointer-events: none; }
 .front a { pointer-events: auto; }
 .front h1 { font: 400 clamp(50px, 6.6vw, 84px)/1 "Instrument Serif", Georgia, serif; letter-spacing: -0.02em; }
-.front blockquote { font-size: clamp(17px, 1.7vw, 21px); margin: 14px 0 0; max-width: 24em; text-wrap: balance; }
-.front cite { display: block; font-style: normal; font-size: 15px; color: var(--dim); margin-top: 4px; }
+.front > p { font-size: clamp(17px, 1.7vw, 21px); margin-top: 14px; max-width: 24em; text-wrap: balance; }
 nav { margin-top: 30px; }
 nav h2 { font-size: 17px; margin: 0 0 2px; color: var(--dim); letter-spacing: 0; }
 nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
@@ -159,7 +158,7 @@ footer { color: var(--dim); font-size: 14px; max-width: 78ch; padding-top: 28px;
 
 @media (max-width: 700px) {
   .front { right: 16px; top: 28px; text-align: center; }
-  .front blockquote { margin: 8px auto 0; }
+  .front > p { margin: 8px auto 0; }
   /* The pointer already names the project here, so the list shows only when the pointer is hidden, or on keyboard focus. */
   body:not(.flat) .space:not(.away) .front nav:not(:has(:focus-visible)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .front nav { margin-top: 10px; }
