@@ -189,7 +189,7 @@ export function earth(box, pointer, images, startDst) {
     camera.aspect = w / h;
     far = 4;
     if (camera.aspect <= 1.1) {
-      // Narrow screens: fit the globe between the tagline with its label and the panel, about 245px each.
+      // Narrow screens: fit the globe between the quote with the label below it and the panel, about 245px each.
       const radius = Math.min(w * 0.42, Math.max(80, (h - 490) / 2));
       far = 1 / Math.sin(Math.atan((radius / (h / 2)) * Math.tan((camera.fov / 2) * RAD)));
     }
@@ -200,7 +200,7 @@ export function earth(box, pointer, images, startDst) {
   function frameView() {
     const w = box.clientWidth, h = box.clientHeight, k = 1 - near;
     const wide = camera.aspect > 1.1;
-    camera.setViewOffset(w, h, wide ? -w * 0.17 * k : 0, wide ? 0 : h * 0.01 * k, w, h);
+    camera.setViewOffset(w, h, wide ? -w * 0.17 * k : 0, wide ? 0 : -h * 0.01 * k, w, h);
   }
 
   // The point on the northern ring closest to the viewer, so the pointer is always on the aurora.

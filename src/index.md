@@ -7,7 +7,7 @@ title: Andrew White
 <a class="pointer" id="pointer" tabindex="-1" aria-hidden="true"><span></span></a>
 <div class="front">
 <h1>Andrew White</h1>
-<p>Questions I couldn’t leave alone, answered with data.</p>
+<blockquote><p>“The purpose of computing is insight, not numbers.”</p><cite>Richard Hamming</cite></blockquote>
 <nav aria-label="Projects"><h2>Projects</h2><div id="projectLinks"></div></nav>
 </div>
 <div id="spaceSlot">
@@ -225,7 +225,7 @@ async function go() {
     swap(next);
     globe?.show(true, flying ? SWAP : 0);
     $("reset").hidden = true;
-    $("projectLinks").firstElementChild.focus({preventScroll: true});
+    if (!first) $("projectLinks").firstElementChild.focus({preventScroll: true});
     if (flying) await globe.fly(0, 2300, (near) => void cover(near));
     else if (!first) await fade(1, 0, 250);
   }
