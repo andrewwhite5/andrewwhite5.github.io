@@ -25,7 +25,7 @@ html[data-view="space"] { overflow: hidden; }
 .space { position: fixed; inset: 0; overflow: hidden; background: radial-gradient(circle at 64% 50%, #0b1119, #05070b 70%); }
 html[data-view="project"] .space { visibility: hidden; }
 #spaceSlot .weather { background: rgb(11 15 23 / 0.72); }
-.front, #spaceSlot, .pointer { opacity: var(--text, 1); }
+.front, #spaceSlot, .pointer, .behind { opacity: var(--text, 1); }
 #globe, #globe canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 #globe canvas { opacity: 0; transition: opacity 0.8s; cursor: grab; touch-action: none; }
 #globe canvas:active { cursor: grabbing; }
@@ -35,7 +35,19 @@ html[data-view="project"] .space { visibility: hidden; }
 .front > p { font-size: clamp(17px, 1.7vw, 21px); margin-top: 14px; max-width: 24em; text-wrap: balance; }
 nav { margin-top: 30px; }
 nav h2 { font-size: 17px; margin: 0 0 2px; color: var(--dim); letter-spacing: 0; }
-nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+/* Two columns, so the badges line up with each other as well as with their links. */
+#projectLinks { display: grid; grid-template-columns: max-content max-content; column-gap: 12px; }
+nav a { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; min-height: 44px; font-weight: 600; text-decoration: none; }
+nav a span { text-decoration: underline; text-underline-offset: 3px; }
+.badge { width: fit-content; padding: 5px 10px; border: 1px solid rgb(180 192 184 / 0.35); border-radius: 99px; background: rgb(180 192 184 / 0.12); color: var(--ink); font-size: 13px; line-height: 1; font-weight: 500; white-space: nowrap; }
+h1 + .badge { margin-top: 18px; font-size: 15px; padding: 7px 13px; }
+/* The globe in the background. Its button covers it, with its name underneath. */
+.behind { position: absolute; left: 0; top: 0; border-radius: 50%; text-decoration: none; }
+.behind span { position: absolute; left: 50%; top: min(100%, 100% + 4px); transform: translateX(-50%); font-size: 15px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 6px #05070b, 0 0 2px #05070b; }
+.behind:hover span { text-decoration: underline; text-underline-offset: 3px; }
+html[data-body="moon"] .behind span { top: auto; bottom: 34%; }
+html[data-body="moon"] #spaceSlot .weather { display: none; }
+html[data-body="moon"] #haze { background: radial-gradient(circle at 50% 60%, #3a3d42, #0a0c10 85%); }
 #spaceSlot { position: absolute; left: max(5vw, 16px); bottom: clamp(16px, 5vh, 48px); width: min(350px, calc(100vw - 32px)); }
 /* Under the globe on wide screens, above the panel on phones. Shown once someone turns the globe. */
 #reset { position: fixed; top: auto; left: 67%; bottom: 14px; transform: translateX(-50%); display: grid; place-items: center; width: 44px; padding: 0; border-radius: 50%; }
@@ -43,14 +55,13 @@ nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight
 #reset:hover { background: rgb(238 242 230 / 0.12); }
 #reset svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pointer { opacity: calc(var(--text, 1) * var(--shows, 1)); }
-.away .pointer { visibility: hidden; }
-/* The pointer's origin sits exactly on the aurora. Its dot, line and label hang from there. */
+/* The pointer's origin sits exactly on its spot: the aurora, or a place on the Moon. Its dot, line and label hang from there. */
 .pointer { position: absolute; left: 0; top: 0; width: 0; height: 0; color: var(--ink); }
 .pointer::before { content: ""; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--pale); box-shadow: 0 0 0 6px rgb(238 242 230 / 0.25); }
 .pointer::after { content: ""; position: absolute; left: -1px; bottom: 6px; width: 2px; height: var(--lead, 34px); background: var(--pale); }
 .pointer span { position: absolute; left: 0; bottom: calc(var(--lead, 34px) + 6px); transform: translateX(-50%); display: flex; align-items: center; height: 44px; padding: 0 16px; border-radius: 22px; background: var(--pale); color: #16211e; font-weight: 600; font-size: 16px; white-space: nowrap; }
 .pointer:hover span { background: #fff; }
-.flat .pointer { display: none; }
+.flat .pointer, .flat .behind { display: none; }
 #haze { position: fixed; inset: 0; z-index: 5; opacity: 0; pointer-events: none; --storm: 0%;
   background: radial-gradient(circle at 50% 60%, color-mix(in oklab, #8d4580 var(--storm), #1b4639), color-mix(in oklab, #2c1539 var(--storm), #081513) 85%); }
 .back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
@@ -84,6 +95,14 @@ button { position: absolute; top: 0; height: 44px; padding: 8px 0 0; border: 0; 
 #latest { left: min(var(--x) - 8px, 45%); }
 #storm { right: 0; }
 :disabled { opacity: 0.55; cursor: default; }
+.lunar .hero { min-height: 0; padding-bottom: clamp(36px, 7vh, 72px); }
+.lunar { background: linear-gradient(#05070b, #0b1119 420px); --ground: transparent; --card: #1a1e25; --line: #333a45; }
+.rover-demo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 24px clamp(24px, 4vw, 48px); }
+.area { position: relative; margin-top: 10px; cursor: grab; touch-action: none; }
+.area canvas, .view { display: block; width: 100%; border-radius: 8px; }
+.view { margin-top: 10px; }
+.rover { position: absolute; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: var(--second); border: 3px solid var(--pale); pointer-events: none; }
+.compass { display: flex; justify-content: space-between; margin: 6px 0 10px; font-size: 14px; color: var(--soft); }
 .trees { position: absolute; left: 50%; bottom: -1px; width: 100vw; height: 190px; transform: translateX(-50%); z-index: -1; }
 .trees .far { fill: #12231f; }
 .trees .near { fill: var(--ground); }
@@ -159,12 +178,14 @@ footer { color: var(--dim); font-size: 14px; max-width: 78ch; padding-top: 28px;
 @media (max-width: 700px) {
   .front { right: 16px; top: 28px; text-align: center; }
   .front > p { margin: 8px auto 0; }
-  /* The pointer already names the project here, so the list shows only when the pointer is hidden, or on keyboard focus. */
-  body:not(.flat) .space:not(.away) .front nav:not(:has(:focus-visible)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .front nav { margin-top: 10px; }
-  .front nav h2 { display: none; }
-  #spaceSlot #explain { display: none; }
-  #spaceSlot { bottom: 16px; }
+  /* One panel: the list of projects, with the latest reading under it. The slider is on the storm page. */
+  #spaceSlot { bottom: 16px; padding: 14px 20px; border-radius: 14px; background: rgb(11 15 23 / 0.72); }
+  #projectLinks { column-gap: 8px; }
+  #spaceSlot nav { margin: 0; max-height: 36vh; overflow-y: auto; }
+  #spaceSlot .weather { background: none; padding: 10px 0 0; margin-top: 8px; border-top: 1px solid var(--line); border-radius: 0; font-size: 14px; }
+  #spaceSlot #explain, #spaceSlot .scale { display: none; }
+  #spaceSlot #reading strong { font-size: 16px; }
+  .rover-demo { grid-template-columns: minmax(0, 1fr); }
   #reset { position: absolute; left: auto; right: 0; bottom: 100%; transform: none; }
 }
 @media (max-height: 620px) and (min-width: 701px) {
@@ -173,4 +194,12 @@ footer { color: var(--dim); font-size: 14px; max-width: 78ch; padding-top: 28px;
 @media (prefers-reduced-motion: no-preference) {
   html[data-view="project"] .trees { animation: rise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
   @keyframes rise { from { transform: translate(-50%, 45%); } }
+}
+/* Short phones have no room under the background globe, so its name goes beside it. */
+@media (max-width: 700px) and (max-height: 700px) {
+  html[data-body="earth"] .behind span { left: 100%; top: 50%; transform: translate(-6px, -50%); }
+}
+@media (max-width: 380px) {
+  nav a { font-size: 16px; }
+  nav .badge { padding: 4px 7px; font-size: 12px; }
 }

@@ -12,9 +12,12 @@ const share = [
   `<meta property="og:image" content="${url}share.jpg">`,
   `<meta property="og:image:width" content="1200">`,
   `<meta property="og:image:height" content="630">`,
-  `<meta property="og:image:alt" content="${title} beside the Earth at night, with city lights and an aurora">`,
+  `<meta property="og:image:alt" content="${title} beside the Earth at night, with city lights, an aurora, and the Moon in the background">`,
   `<meta name="twitter:card" content="summary_large_image">`
 ].join("");
+
+// The local preview gets an orange icon, so its tab is easy to tell from the live site's.
+const icon = process.argv.includes("preview") ? "icon-preview" : "icon";
 
 export default {
   root: "src",
@@ -31,5 +34,5 @@ export default {
     "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap"
   ],
   // Keeps search engines away until the site is meant to be public.
-  head: '<meta name="robots" content="noindex"><link rel="icon" href="images/icon.png" type="image/png" sizes="192x192">' + share
+  head: `<meta name="robots" content="noindex"><link rel="icon" href="images/${icon}.png" type="image/png" sizes="192x192">` + share
 };

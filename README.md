@@ -15,12 +15,17 @@ npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading, proje
 
 ## What's where
 
-- `src/index.md`: the page, its text, and the move between the two views (Earth, and one project at `#geomagnetic-storms`)
+- `src/index.md`: the page, its text, and the moves between its views (Earth, the Moon at `#moon`, and each project, such as `#geomagnetic-storms`)
 - `src/projects.js`: the list of projects, which their links, labels and titles come from
-- `src/components/earth.js`: the 3D Earth, the aurora ring and the zoom, using three.js
+- `src/components/earth.js`: the 3D Earth and Moon, the aurora ring, and the camera moves, using three.js
+- `src/components/moon.js`: where the Moon sits, and how the camera swings around to it
+- `src/components/terrain.js`: the simulated Moon ground and rover view on the rover page
 - `src/images/icon.png`: the AW icon shown in browser tabs
+- `src/images/icon-preview.png`: the orange version, used only in the local preview
 - `src/images/share.jpg`: the picture apps show when someone shares a link to the site
 - `src/images/earth-night.jpg`: NASA Earth Observatory's Black Marble 2016, shrunk to 4096 by 2048
+- `src/images/moon.jpg`: the 4096 by 2048 color map from [NASA's CGI Moon Kit](https://svs.gsfc.nasa.gov/4720)
+- `src/images/moon-slopes.jpg`: how the Moon's ground slopes, made from the same kit's elevation map by `scripts/moon_slopes.py`
 - `src/images/earth-day.jpg`: NASA's Blue Marble Next Generation for December 2004, shrunk to 4096 by 2048
 - `src/components/dst.js`: storm levels, storm strength, and how far the aurora reaches and how thick it is for a given Dst and local time
 - `src/components/turn.js`: how far the globe tilts, and when its label shows

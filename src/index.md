@@ -4,7 +4,9 @@ title: Andrew White
 
 <div class="space">
 <div id="globe" aria-hidden="true"></div>
-<a class="pointer" id="pointer" tabindex="-1" aria-hidden="true"><span></span></a>
+<a class="behind" id="behind"><span></span></a>
+<a class="pointer" id="earthPointer" tabindex="-1" aria-hidden="true"><span></span></a>
+<a class="pointer" id="moonPointer" tabindex="-1" aria-hidden="true"><span></span></a>
 <div class="front">
 <h1>Andrew White</h1>
 <p>A collection of my data projects.</p>
@@ -24,12 +26,13 @@ title: Andrew White
 </div>
 </div>
 <div id="haze" aria-hidden="true"></div>
-<div id="project" hidden>
+<div class="project" id="page-geomagnetic-storms" hidden>
 <div class="sky" aria-hidden="true"><canvas id="stars"></canvas><canvas id="aurora"></canvas></div>
 <header class="hero">
 <div class="intro">
 <a class="back" href="#">Back to Earth</a>
 <h1 class="projectTitle" tabindex="-1"></h1>
+<p class="status badge"></p>
 </div>
 <div id="groundSlot"></div>
 <svg class="trees" aria-hidden="true"><path class="far"/><path class="near"/></svg>
@@ -102,6 +105,46 @@ title: Andrew White
 </footer>
 </main>
 </div>
+<div class="project lunar" id="page-lost-moon-rover" hidden>
+<header class="hero">
+<div class="intro">
+<a class="back" href="#moon">Back to the Moon</a>
+<h1 class="projectTitle" tabindex="-1"></h1>
+<p class="status badge"></p>
+</div>
+</header>
+<main class="ground">
+<article class="card wide">
+<div class="finding">
+<h2>Finding a rover from what it sees</h2>
+<p>There’s no GPS on the Moon. A rover that loses track of its position can still look around, so one way to find it is to match what it sees to a map made from orbit.</p>
+<p>That’s the task in <a href="https://kelvins.esa.int/lunar-x-view/">Lunar X-view</a>, a European Space Agency competition. Its images are computer-generated from real Moon terrain. Each one shows the full circle around the rover, and the model has to work out where on the map it was taken.</p>
+<p><strong>Try it:</strong> drag the rover around the map to see how its view changes. The hard part is going the other way, from the view back to the map.</p>
+</div>
+<div class="rover-demo" id="roverDemo">
+<figure>
+<figcaption>The map from above</figcaption>
+<div class="area" tabindex="0" role="group" aria-label="Map of the ground. Use the arrow keys to move the rover."><canvas class="map" width="500" height="500"></canvas><i class="rover"></i></div>
+</figure>
+<figure>
+<figcaption>What the rover sees</figcaption>
+<canvas class="view" width="1080" height="330" role="img" aria-label="The view all the way around the rover, with north in the middle"></canvas>
+<div class="compass" aria-hidden="true"><span>South</span><span>West</span><span>North</span><span>East</span><span>South</span></div>
+<p class="readout">This ground is simulated. It isn’t from the competition or a real place on the Moon. The map is 2 km wide, with north at the top.</p>
+</figure>
+</div>
+</article>
+<article class="card wide">
+<div class="finding">
+<h2>Results will come after the competition</h2>
+<p>I’m working on this now. The competition ends on 31 March 2027, and I’ll add my method, results, and code after that.</p>
+</div>
+</article>
+<footer>
+<p>The map of the Moon on the front page is from <a href="https://svs.gsfc.nasa.gov/4720">NASA’s Scientific Visualization Studio</a>, made with images from the Lunar Reconnaissance Orbiter.</p>
+</footer>
+</main>
+</div>
 
 ```js
 import {level, strength} from "./components/dst.js";
@@ -113,24 +156,37 @@ import {dotsTable, stormDots} from "./components/stormDots.js";
 import {errorBars} from "./components/errorBars.js";
 import {gapChart} from "./components/gapChart.js";
 import {lowest} from "./components/storms.js";
-import {linkTo, projectAt, projects} from "./projects.js";
+import {roverDemo} from "./components/terrain.js";
+import {bodies, bodyAt, linkTo, projectAt, projects} from "./projects.js";
 
 const now = await FileAttachment("data/space-weather.json").json();
 const results = await FileAttachment("data/storms.json").json();
 
 const $ = (id) => document.getElementById(id);
-$("projectLinks").replaceChildren(...projects.map((project) =>
-  Object.assign(document.createElement("a"), {href: linkTo(project), textContent: project.name})));
-const [storms] = projects; // the project the aurora points to
-$("pointer").href = linkTo(storms);
-$("pointer").firstElementChild.textContent = storms.name;
-document.querySelector(".projectTitle").textContent = storms.name;
+const pageOf = (project) => $(`page-${project.id}`);
+$("projectLinks").replaceChildren(...projects.map((project) => {
+  const link = Object.assign(document.createElement("a"), {href: linkTo(project)});
+  const name = document.createElement("span"), status = Object.assign(document.createElement("small"), {className: "badge"});
+  name.textContent = project.name;
+  status.textContent = project.status;
+  link.append(name, " ", status);
+  return link;
+}));
+for (const project of projects) {
+  $(`${project.body}Pointer`).href = linkTo(project);
+  $(`${project.body}Pointer`).firstElementChild.textContent = project.name;
+  pageOf(project).querySelector(".projectTitle").textContent = project.name;
+  pageOf(project).querySelector(".status").textContent = project.status;
+}
+let demoReady = false; // the rover demo is built the first time its page opens
 trees(document.querySelector(".trees"));
 const when = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC"});
 const peak = lowest(results.may, "observed").observed;
-const globe = earth($("globe"), $("pointer"), {
+const globe = earth($("globe"), {earth: $("earthPointer"), moon: $("moonPointer")}, $("behind"), {
   night: await FileAttachment("images/earth-night.jpg").url(),
-  day: await FileAttachment("images/earth-day.jpg").url()
+  day: await FileAttachment("images/earth-day.jpg").url(),
+  moon: await FileAttachment("images/moon.jpg").url(),
+  moonSlopes: await FileAttachment("images/moon-slopes.jpg").url()
 }, now.dst);
 document.body.classList.toggle("flat", !globe);
 const hazeTint = (dst) => $("haze").style.setProperty("--storm", `${100 * strength(dst)}%`);
@@ -179,23 +235,40 @@ for (const [id, name] of [["competition", "storms in the competition’s test da
 errorBars($("errors"), results.errors);
 gapChart($("gap"), results.rule);
 
-// Two views, chosen by the address: Earth, or one project. The haze hides the switch between them.
+// The address chooses the view: Earth, the Moon, or one project. The haze hides the switch to a project and back.
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const wanted = () => (projectAt(location.hash) ? "project" : "space");
 const haze = (v) => ($("haze").style.opacity = v);
 const fade = (from, to, ms) => new Promise((done) => {
   const move = $("haze").animate([{opacity: from}, {opacity: to}], {duration: ms, easing: "ease-in-out"});
   move.onfinish = () => (haze(to), done());
 });
 
-function swap(view) {
-  const space = view === "space";
-  document.documentElement.dataset.view = view;
-  $("project").hidden = space;
-  $(space ? "spaceSlot" : "groundSlot").append(document.querySelector(".weather"));
-  document.title = space ? "Andrew White" : `${storms.name} | Andrew White`;
+function swap(project) {
+  document.documentElement.dataset.view = project ? "project" : "space";
+  for (const p of projects) pageOf(p).hidden = p !== project;
+  $(project ? "groundSlot" : "spaceSlot").append(document.querySelector(".weather"));
+  document.title = project ? `${project.name} | Andrew White` : "Andrew White";
   scrollTo(0, 0);
+  if (project && pageOf(project).contains($("roverDemo")) && !demoReady) {
+    demoReady = true;
+    roverDemo($("roverDemo"));
+  }
 }
+
+// Which globe is in front, and what the button on the other one says.
+function face(body) {
+  document.documentElement.dataset.body = body;
+  const other = bodies[body === "moon" ? "earth" : "moon"];
+  $("behind").href = other.link;
+  $("behind").setAttribute("aria-label", `Go to ${other.name}`);
+  $("behind").firstElementChild.textContent = other.name.replace("the ", "");
+}
+
+// On phones the project list sits in the panel at the bottom. On wider screens it sits under the name.
+const phone = matchMedia("(max-width: 700px)");
+const nav = document.querySelector(".front nav");
+const placeNav = () => (phone.matches ? $("reset").after(nav) : document.querySelector(".front").append(nav));
+placeNav();
 
 // The views swap at 0.72 of the way down, before the globe gets close enough to look bare.
 const SWAP = 0.72;
@@ -206,35 +279,48 @@ $("reset").onclick = () => {
   $("reset").hidden = true;
 };
 
-let view = null, moving = false;
+let at = null, moving = false; // at is the address being shown
 async function go() {
-  if (moving || wanted() === view) return;
+  if (moving || location.hash === at) return;
   moving = true;
-  const next = wanted(), first = view === null, flying = globe && !calm.matches && !first;
-  if (next === "project") {
-    if (flying) await globe.fly(1, 2600, (near) => (cover(near), near >= SWAP));
-    else if (!first) await fade(0, 1, 250);
-    swap(next);
-    globe?.show(false, 1);
-    if (!first) {
-      document.querySelector(".projectTitle").focus({preventScroll: true});
-      await fade(1, 0, flying ? 800 : 250);
-    }
-  } else {
-    if (!first) await fade(0, 1, flying ? 500 : 250);
-    swap(next);
-    globe?.show(true, flying ? SWAP : 0);
+  const target = location.hash, next = projectAt(target), body = bodyAt(target);
+  const first = at === null, last = first ? undefined : projectAt(at), from = first ? body : bodyAt(at);
+  const flying = globe && !calm.matches && !first;
+  const plain = !first && !flying; // no flights: fade out, switch, and fade back in
+  if (plain) await fade(0, 1, 250);
+  if (last && flying) {
+    await fade(0, 1, 500);
+    swap();
+    globe.show(true, SWAP, from);
     $("reset").hidden = true;
-    if (!first) $("projectLinks").firstElementChild.focus({preventScroll: true});
-    if (flying) await globe.fly(0, 2300, (near) => void cover(near));
-    else if (!first) await fade(1, 0, 250);
+    await globe.fly(0, 2300, (near) => void cover(near));
   }
-  view = next;
+  if (flying && body !== from) {
+    $("reset").hidden = true;
+    face(body);
+    await globe.swing(body, 2600);
+  }
+  face(body);
+  if (next) {
+    if (flying) await globe.fly(1, 2600, (near) => (cover(near), near >= SWAP));
+    swap(next);
+    globe?.show(false, flying ? 1 : 0, body);
+    if (!first) pageOf(next).querySelector(".projectTitle").focus({preventScroll: true});
+    if (flying) await fade(1, 0, 800);
+  } else if (!flying) {
+    swap();
+    globe?.show(true, 0, body);
+    $("reset").hidden = true;
+  }
+  if (!next && last) $("projectLinks").children[projects.indexOf(last)].focus({preventScroll: true});
+  if (plain) await fade(1, 0, 250);
+  at = target;
   moving = false;
   go(); // in case the address changed again during the move
 }
 window.leaving?.abort();
 window.leaving = new AbortController();
 addEventListener("hashchange", go, {signal: window.leaving.signal});
+phone.addEventListener("change", placeNav, {signal: window.leaving.signal});
 go();
 ```

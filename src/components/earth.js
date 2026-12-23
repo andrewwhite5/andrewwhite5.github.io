@@ -1,10 +1,12 @@
-// The front page: Earth at night with an aurora ring around each magnetic pole.
+// The front page: Earth and the Moon. Either can be in front, with the other in the background.
+// Earth is shown at night with an aurora ring around each magnetic pole.
 // The ring moves toward the equator as Dst falls. Its position is a rough guide, not a forecast.
 import {
-  AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, PerspectiveCamera,
+  AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, NoColorSpace, PerspectiveCamera,
   Points, Quaternion, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer
 } from "three";
 import {auroraEdge, edgeAt, nightShift, ringWidth, strength} from "./dst.js";
+import {MOON, labelSpot, moonView} from "./moon.js";
 import {sunOver} from "./sun.js";
 import {showing, tiltTo} from "./turn.js";
 
@@ -16,7 +18,7 @@ const place = (lat, lon) => new Vector3(
 const POLE = place(80.85, -72.76); // geomagnetic north pole, 2025
 // The zoom lands in northern Canada, gliding in from the south. Spin and tilt are how the globe is turned for it.
 const LANDING = {lat: 58, spin: 10, tilt: 38};
-const HOME = {spin: -5, tilt: 6};
+const HOME = {earth: {spin: -5, tilt: 6}, moon: {spin: 90, tilt: 0}}; // at 90, the far side of the Moon faces you
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (k) => k * k * (3 - 2 * k);
 
@@ -39,7 +41,8 @@ const SHADER = `
   float dayness(float height) { return smoothstep(-0.12, 0.16, height); }`;
 
 // Resolves to null if the browser can't draw 3D. The page then shows its plain list of projects.
-export function earth(box, pointer, images, startDst) {
+// Pointers are the two project labels, and behind is the button over whichever globe is in the background.
+export function earth(box, pointers, behind, images, startDst) {
   box.running?.stop();
   const canvas = document.createElement("canvas");
   let renderer;
@@ -58,17 +61,24 @@ export function earth(box, pointer, images, startDst) {
     sun: {value: new Vector3()}, daylight: {value: 1},
     shift: {value: 0}, wideMidnight: {value: 0}, wideNoon: {value: 0}, night: {value: new Vector3()}};
   const scene = new Scene();
-  const camera = new PerspectiveCamera(40, 1, 0.005, 60);
+  const camera = new PerspectiveCamera(40, 1, 0.005, 90);
   const globe = new Group();
   scene.add(globe);
 
-  let waiting = 2;
-  const [night, day] = [images.night, images.day].map((url) => {
-    const texture = new TextureLoader().load(url, () => --waiting || (canvas.style.opacity = 1));
-    texture.colorSpace = SRGBColorSpace;
+  // The globe shows as soon as Earth's two maps arrive. The Moon follows when its own map does.
+  const load = (url, done, colors = SRGBColorSpace) => {
+    const texture = new TextureLoader().load(url, done);
+    texture.colorSpace = colors;
     texture.anisotropy = 8;
     return texture;
-  });
+  };
+  let waiting = 2;
+  const [night, day] = [images.night, images.day].map((url) => load(url, () => {
+    if (!--waiting) canvas.style.opacity = 1;
+  }));
+  const ground = load(images.moon, () => (moon.visible = true));
+  const relief = {value: 0}; // the craters are flat until their map arrives
+  const slopes = load(images.moonSlopes, () => (relief.value = 2), NoColorSpace);
   globe.add(new Mesh(new SphereGeometry(1, 128, 96), new ShaderMaterial({
     uniforms: {...shared, map: {value: night}, dayMap: {value: day}},
     vertexShader: `varying vec2 vUv; varying vec3 n; varying vec3 seen; varying vec3 facing;
@@ -97,7 +107,7 @@ export function earth(box, pointer, images, startDst) {
         float folds = 0.3 + 1.5 * noise(ring * 42.0 + time * 0.08) * (0.3 + noise(ring * 7.0 - time * 0.05));
         vec3 tint = mix(GREEN, MAGENTA, clamp(storm * 1.25 * (1.0 - d) * (0.4 + noise(n * 6.0 + 9.0)), 0.0, 1.0));
         float rim = pow(1.0 - max(dot(seen, facing), 0.0), 3.0);
-        vec3 c = ground + tint * band * folds * (0.15 + 0.57 * storm) * shows(n) + vec3(0.04, 0.075, 0.13) * rim * (1.0 + 2.0 * day);
+        vec3 c = ground + tint * band * folds * (0.15 + 0.57 * storm) * shows(n) + vec3(0.04, 0.075, 0.13) * rim * (0.35 + 2.4 * day);
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`
@@ -146,15 +156,41 @@ export function earth(box, pointer, images, startDst) {
     globe.add(curtain);
   }
 
+  // The Moon, lit by the same sun. A dim light from over your left shoulder keeps its night side visible.
+  // The slopes are doubled, because at their true size the craters barely show from this far away.
   const sunward = {value: new Vector3()};
-  const air = {value: 1}; // the glow around the planet, which thins out on the way down
+  const moon = new Mesh(new SphereGeometry(MOON, 96, 64), new ShaderMaterial({
+    uniforms: {sunward, relief, map: {value: ground}, slopes: {value: slopes}},
+    vertexShader: `varying vec2 at; varying vec3 w, east; void main() { at = uv; vec3 n = normalize(position); w = mat3(modelMatrix) * n;
+      east = mat3(modelMatrix) * vec3(n.z, 0.0, -n.x); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform vec3 sunward; uniform sampler2D map, slopes; uniform float relief; varying vec2 at; varying vec3 w, east;
+      void main() {
+        // A little extra contrast, to show the craters.
+        vec3 ground = pow(texture2D(map, at).rgb, vec3(1.3)) * 0.95;
+        // Made by scripts/moon_slopes.py: the slope toward the east in the top half, and toward the north in the bottom half.
+        vec2 rise = vec2(texture2D(slopes, vec2(at.x, 0.5 + at.y * 0.5)).r, texture2D(slopes, vec2(at.x, at.y * 0.5)).r);
+        rise = (rise * 2.0 - 1.0) * 0.35 * relief;
+        vec3 n = normalize(w), e = normalize(east + 1e-5);
+        vec3 tilted = normalize(n - e * rise.x - cross(n, e) * rise.y);
+        float day = smoothstep(-0.05, 0.6, dot(tilted, sunward)) * smoothstep(-0.15, 0.1, dot(n, sunward));
+        vec3 shoulder = normalize((vec4(-0.7, 0.55, 0.65, 0.0) * viewMatrix).xyz);
+        gl_FragColor = vec4(ground * (0.03 + 0.33 * max(dot(tilted, shoulder), 0.0) + 1.05 * day), 1.0);
+        #include <colorspace_fragment>
+      }`
+  }));
+  moon.visible = false;
+  scene.add(moon);
+
+  // The air around the planet: a thin line, bright by day and faint at night. It fades on the way down.
+  // The real air is thinner still, about 1.5% of the way to the center, but that would barely show.
+  const air = {value: 1};
   scene.add(new Mesh(new SphereGeometry(1.22, 64, 48), new ShaderMaterial({
     uniforms: {air, sunward},
     side: BackSide, transparent: true, depthWrite: false, blending: AdditiveBlending,
     vertexShader: `varying vec3 w; void main() { w = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }`,
     fragmentShader: `uniform float air; uniform vec3 sunward; varying vec3 w; void main() {
       float miss = length(cross(cameraPosition, normalize(w - cameraPosition)));
-      gl_FragColor = vec4(0.34, 0.56, 0.86, air * mix(0.14, 0.34, smoothstep(-0.3, 0.5, dot(normalize(w), sunward))) * pow(smoothstep(1.16, 1.0, miss), 3.0)); }`
+      gl_FragColor = vec4(0.34, 0.56, 0.86, air * mix(0.1, 0.6, smoothstep(-0.25, 0.4, dot(normalize(w), sunward))) * pow(smoothstep(1.05, 1.0, miss), 2.0)); }`
   })));
 
   const starAt = [], starColor = [];
@@ -169,13 +205,20 @@ export function earth(box, pointer, images, startDst) {
   const starShape = new BufferGeometry();
   starShape.setAttribute("position", new BufferAttribute(new Float32Array(starAt), 3));
   starShape.setAttribute("tone", new BufferAttribute(new Float32Array(starColor), 3));
-  scene.add(new Points(starShape, new ShaderMaterial({
+  const stars = new Points(starShape, new ShaderMaterial({
+    depthTest: false, depthWrite: false,
     vertexShader: `attribute vec3 tone; varying vec3 c; void main() { c = tone; gl_PointSize = 1.6 + tone.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `varying vec3 c; void main() { gl_FragColor = vec4(c, 1.0); }`
-  })));
+  }));
+  stars.renderOrder = -1; // behind everything
+  stars.frustumCulled = false;
+  scene.add(stars);
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let {spin, tilt} = HOME, righting = null;
+  const turns = {earth: {...HOME.earth}, moon: {...HOME.moon}};
+  let front = "earth", righting = null;
+  let side = 0, swinging = null; // side runs from 0, with Earth in front, to 1, with the Moon in front
+  let view = null; // where the Moon is, from moonView
   let far = 3.7, dst = startDst ?? 0, shown = dst;
   let active = false, dragging = null, idleUntil = 0, last = 0, near = 0, flight = null;
   const spinTurn = new Quaternion(), tiltTurn = new Quaternion();
@@ -193,6 +236,10 @@ export function earth(box, pointer, images, startDst) {
       const radius = Math.min(w * 0.42, Math.max(80, (h - 490) / 2));
       far = 1 / Math.sin(Math.atan((radius / (h / 2)) * Math.tan((camera.fov / 2) * RAD)));
     }
+    // The background globe sits high on the right, just clear of the one in front.
+    const slope = Math.tan(Math.asin(1 / far));
+    view = moonView({far, side: slope * (camera.aspect > 1.1 ? 1.03 : 0.95), down: -slope * (camera.aspect > 1.1 ? 0.83 : 0.86)});
+    moon.position.set(...view.moon);
     frameView();
   }
 
@@ -213,9 +260,25 @@ export function earth(box, pointer, images, startDst) {
     return POLE.clone().multiplyScalar(Math.sin(lat)).addScaledVector(out, Math.cos(lat)).applyQuaternion(globe.quaternion);
   }
 
+  // How much of the screen's height the front globe's radius takes up, as a share of half the height.
+  const frontRadius = () => Math.tan(Math.asin(1 / far)) / Math.tan((camera.fov / 2) * RAD);
+
+  // Puts a label's dot on a spot and joins the two with a line. The label sits just above the globe, or, when it's low, just above the dot.
+  function label(pointer, spot, shows, low = false) {
+    const p = spot.clone().project(camera);
+    const y = ((1 - p.y) / 2) * box.clientHeight;
+    pointer.style.transform = `translate(${((p.x + 1) / 2) * box.clientWidth}px, ${y}px)`;
+    pointer.style.setProperty("--shows", shows);
+    pointer.style.visibility = shows ? "" : "hidden";
+    const top = (box.clientHeight / 2) * (1 - frontRadius()) - (camera.aspect > 1.1 ? 0 : box.clientHeight * 0.01);
+    pointer.style.setProperty("--lead", `${low ? 34 : Math.max(34, y - top + 10)}px`);
+  }
+
   function pose() {
+    const {spin, tilt} = turns.earth;
     // While zooming, the globe turns until northern Canada is ahead.
-    const turned = ease(clamp(near * 1.7, 0, 1));
+    const down = side ? 0 : near; // how far down toward Earth
+    const turned = ease(clamp(down * 1.7, 0, 1));
     const away = ((LANDING.spin - spin) % 360 + 540) % 360 - 180;
     spinTurn.setFromAxisAngle(Y, (spin + away * turned) * RAD);
     tiltTurn.setFromAxisAngle(X, (tilt + (LANDING.tilt - tilt) * turned) * RAD);
@@ -231,27 +294,52 @@ export function earth(box, pointer, images, startDst) {
     const south = new Vector3(0, -Math.cos(up), Math.sin(up));
     const start = Z.clone().multiplyScalar(far).sub(land);
     const steep = Math.atan2(start.dot(land), start.dot(south));
-    const slope = steep + (7 * RAD - steep) * ease(clamp(near * 1.5, 0, 1));
-    const reach = Math.exp(Math.log(start.length()) * (1 - near) + Math.log(0.06) * near);
+    const slope = steep + (7 * RAD - steep) * ease(clamp(down * 1.5, 0, 1));
+    const reach = Math.exp(Math.log(start.length()) * (1 - down) + Math.log(0.06) * down);
     camera.position.copy(land).addScaledVector(south, reach * Math.cos(slope)).addScaledVector(land, reach * Math.sin(slope));
-    const ahead = land.clone().multiplyScalar(ease(clamp(near * 1.5, 0, 1)));
-    ahead.addScaledVector(land, reach * 0.3 * ease(clamp((near - 0.6) / 0.4, 0, 1)));
+    const ahead = land.clone().multiplyScalar(ease(clamp(down * 1.5, 0, 1)));
+    ahead.addScaledVector(land, reach * 0.3 * ease(clamp((down - 0.6) / 0.4, 0, 1)));
     camera.up.crossVectors(X, ahead.clone().sub(camera.position).normalize());
     camera.lookAt(ahead);
+    // The spot on the Moon that its label points at.
+    const {x, y, above} = labelSpot(pointers.moon.firstElementChild.offsetWidth, frontRadius() * box.clientHeight / 2);
+    const moonSpot = new Vector3(x, y, Math.sqrt(1 - x * x - y * y));
+    const toSpot = new Quaternion().setFromUnitVectors(Z, moonSpot);
+    if (side) {
+      // Swing around, always facing a point between the two globes and backing away in the middle to clear them.
+      const away = view.close * (1 - near) + MOON * 1.15 * near;
+      // Halfway around, the two are side by side, and both should fit across the screen.
+      const fits = moon.position.length() / 2 / (0.85 * camera.aspect * Math.tan((camera.fov / 2) * RAD));
+      const back = Math.max(far * 0.8, fits - (far + view.close) / 2);
+      camera.rotation.set(view.pitch * side, view.yaw * side, 0, "YXZ");
+      moonSpot.applyQuaternion(camera.quaternion);
+      // On the way down, circle around until the label's spot is straight ahead.
+      camera.quaternion.multiply(new Quaternion().slerp(toSpot, ease(clamp(near * 1.5, 0, 1))));
+      camera.position.set(0, 0, far + (away - far) * side + back * Math.sin(Math.PI * side))
+        .applyQuaternion(camera.quaternion).addScaledVector(moon.position, side);
+    }
+    moon.rotation.set(turns.moon.tilt * RAD, turns.moon.spin * RAD, 0, "XYZ");
+    // Square to the camera once the Moon is in front, so its equator runs across the middle and the poles sit at the edges.
+    // The near side starts out facing Earth, as it does in reality, so from there you see the far side.
+    moon.quaternion.premultiply(tiltTurn.setFromAxisAngle(X, view.pitch)).premultiply(spinTurn.setFromAxisAngle(Y, view.yaw));
     camera.updateMatrixWorld();
-    air.value = 1 - 0.85 * ease(clamp((near - 0.3) / 0.5, 0, 1));
+    stars.position.copy(camera.position); // too far away to shift as the camera moves
+    air.value = 1 - 0.85 * ease(clamp((down - 0.3) / 0.5, 0, 1));
     frameView();
-    const p = spot.clone().multiplyScalar(1.02).project(camera);
-    const y = ((1 - p.y) / 2) * box.clientHeight;
-    pointer.style.transform = `translate(${((p.x + 1) / 2) * box.clientWidth}px, ${y}px)`;
-    // Looking south, the spot goes behind the globe, so the label goes with it.
-    const shows = showing(spot.z);
-    pointer.style.setProperty("--shows", shows);
-    box.parentElement.classList.toggle("away", shows === 0);
-    // The label floats just above the globe, so it never covers the aurora. A line joins the two.
-    const radius = Math.tan(Math.asin(1 / far)) / Math.tan((camera.fov / 2) * RAD);
-    const top = (box.clientHeight / 2) * (1 - radius) - (camera.aspect > 1.1 ? 0 : box.clientHeight * 0.01);
-    pointer.style.setProperty("--lead", `${Math.max(34, y - top + 10)}px`);
+    // Looking south, the aurora goes behind the globe, so the label goes with it.
+    label(pointers.earth, spot.multiplyScalar(1.02), showing(spot.z) * clamp(1 - side * 6, 0, 1));
+    label(pointers.moon, moonSpot.multiplyScalar(MOON).add(moon.position), clamp(side * 6 - 5, 0, 1), !above);
+
+    // The button over the background globe, which brings it forward.
+    const settled = side === 0 || side === 1;
+    behind.style.visibility = settled ? "" : "hidden";
+    if (settled) {
+      const [center, radius] = side ? [new Vector3(), 1] : [moon.position, MOON];
+      const size = Math.max(44, radius / camera.position.distanceTo(center) * box.clientHeight / Math.tan((camera.fov / 2) * RAD));
+      const p = center.clone().project(camera);
+      behind.style.width = behind.style.height = `${size}px`;
+      behind.style.transform = `translate(${((p.x + 1) / 2) * box.clientWidth - size / 2}px, ${((1 - p.y) / 2) * box.clientHeight - size / 2}px)`;
+    }
     box.parentElement.style.setProperty("--text", clamp(1 - near * 4, 0, 1));
   }
 
@@ -259,7 +347,7 @@ export function earth(box, pointer, images, startDst) {
     shared.time.value = still.matches ? 0 : now / 1000;
     // A big storm's ring sits south of the landing spot, so on the way down it moves north to stay in view.
     const edge = auroraEdge(shown);
-    shared.edge.value = edge + (63 - edge) * ease(clamp(near / 0.6, 0, 1));
+    shared.edge.value = edge + (63 - edge) * ease(clamp((side ? 0 : near) / 0.6, 0, 1));
     shared.storm.value = strength(shown) ** 0.8;
     const over = sunOver(Date.now());
     shared.sun.value.copy(place(over.lat, over.lon));
@@ -268,7 +356,7 @@ export function earth(box, pointer, images, startDst) {
     shared.wideMidnight.value = width.midnight;
     shared.wideNoon.value = width.noon;
     shared.night.value.copy(shared.sun.value).addScaledVector(POLE, -shared.sun.value.dot(POLE)).normalize().negate();
-    shared.daylight.value = 1 - ease(clamp(near / 0.5, 0, 1)); // night falls on the way down, to match the project's sky
+    shared.daylight.value = 1 - ease(clamp((side ? 0 : near) / 0.5, 0, 1)); // night falls on the way down, to match the project's sky
     pose();
     renderer.render(scene, camera);
   }
@@ -276,11 +364,20 @@ export function earth(box, pointer, images, startDst) {
   function tick(now) {
     if (signal.aborted || !canvas.isConnected) return;
     requestAnimationFrame(tick);
-    if (!active || now - last < (flight ? 10 : FRAME_MS)) return;
+    if (!active || now - last < (flight || swinging ? 10 : FRAME_MS)) return;
     const step = Math.min(0.1, (now - last) / 1000);
     last = now;
     shown += (dst - shown) * (still.matches ? 1 : 1 - Math.exp(-step / 0.4));
-    if (flight) {
+    if (swinging) {
+      swinging.begun ??= now;
+      const k = clamp((now - swinging.begun) / swinging.ms, 0, 1);
+      side = swinging.to ? ease(k) : 1 - ease(k);
+      if (k === 1) {
+        const {done} = swinging;
+        swinging = null;
+        done();
+      }
+    } else if (flight) {
       flight.begun ??= now;
       const k = clamp((now - flight.begun) / flight.ms, 0, 1);
       near = flight.from + (flight.to - flight.from) * ease(k);
@@ -292,17 +389,17 @@ export function earth(box, pointer, images, startDst) {
     } else if (righting) {
       righting.begun ??= now;
       const k = still.matches ? 1 : ease(clamp((now - righting.begun) / 900, 0, 1));
-      spin = righting.spin + righting.away * k;
-      tilt = righting.tilt + (HOME.tilt - righting.tilt) * k;
+      turns[front].spin = righting.spin + righting.away * k;
+      turns[front].tilt = righting.tilt + (HOME[front].tilt - righting.tilt) * k;
       if (k === 1) righting = null;
     } else if (!dragging && !still.matches && now > idleUntil) {
-      spin += step * 1.6;
+      turns[front].spin += step * 1.6;
     }
     draw(now);
   }
 
   canvas.addEventListener("pointerdown", (e) => {
-    if (flight) return;
+    if (flight || swinging) return;
     righting = null;
     dragging = {x: e.clientX, y: e.clientY};
     canvas.setPointerCapture(e.pointerId);
@@ -310,8 +407,9 @@ export function earth(box, pointer, images, startDst) {
   canvas.addEventListener("pointermove", (e) => {
     if (!dragging) return;
     const scale = 110 / box.clientHeight;
-    spin += (e.clientX - dragging.x) * scale;
-    tilt = tiltTo(tilt + (e.clientY - dragging.y) * scale);
+    const turn = turns[front];
+    turn.spin += (e.clientX - dragging.x) * scale;
+    turn.tilt = tiltTo(turn.tilt + (e.clientY - dragging.y) * scale);
     dragging = {x: e.clientX, y: e.clientY};
     api.onTurn?.();
   });
@@ -326,23 +424,32 @@ export function earth(box, pointer, images, startDst) {
 
   const api = {
     setDst: (v) => (dst = v ?? 0),
-    show(on, at = near) {
+    show(on, at = near, body = front) {
       active = on;
       near = at;
       righting = null;
-      if (at > 0) ({spin, tilt} = HOME); // come back out to the starting view
+      front = body;
+      side = body === "moon" ? 1 : 0;
+      if (at > 0) turns[front] = {...HOME[front]}; // come back out to the starting view
       if (on) resize();
     },
+    // Brings the other globe to the front.
+    swing: (body, ms) => new Promise((done) => {
+      righting = dragging = null;
+      front = body;
+      swinging = {to: body === "moon" ? 1 : 0, ms, done};
+    }),
     // Turns the globe back to how it started.
     reset() {
-      righting = {spin, tilt, away: ((HOME.spin - spin) % 360 + 540) % 360 - 180};
+      const {spin, tilt} = turns[front];
+      righting = {spin, tilt, away: ((HOME[front].spin - spin) % 360 + 540) % 360 - 180};
       idleUntil = performance.now() + 2500;
     },
     // Moves the camera toward 1 (at the aurora) or 0 (out in space), calling onStep with the position.
     // The trip ends early if onStep returns true.
     fly: (to, ms, onStep) => new Promise((done) => {
       // Allow a little longer when the globe has further to turn.
-      const away = Math.abs(((LANDING.spin - spin) % 360 + 540) % 360 - 180);
+      const away = side ? 0 : Math.abs(((LANDING.spin - turns.earth.spin) % 360 + 540) % 360 - 180);
       flight = {from: near, to, ms: ms * (1 + 0.4 * away / 180), onStep, done};
     }),
     stop() {
