@@ -7,7 +7,7 @@ import {nT} from "../src/components/svg.js";
 
 const {may, newer, competition, errors, rule} = JSON.parse(readFileSync("src/data/storms.json", "utf8"));
 const version = (id) => rule.find((d) => d.id === id);
-const page = readFileSync("src/index.md", "utf8");
+const page = readFileSync("src/[page].md", "utf8");
 const says = (text) => assert.ok(page.includes(text), `the page should say "${text}"`);
 const average = (storms, model) => nT(peakMiss(storms, model));
 const big = (storms) => storms.filter((d) => d.observed <= -200);

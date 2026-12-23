@@ -15,8 +15,8 @@ npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading, proje
 
 ## What's where
 
-- `src/index.md`: the page, its text, and the moves between its views (Earth, the Moon at `#moon`, and each project, such as `#geomagnetic-storms`)
-- `src/projects.js`: the list of projects, which their links, labels and titles come from
+- `src/[page].md`: the page, its text, and the moves between its views. Every address (`/`, `/moon`, and each project, such as `/geomagnetic-storms`) is made from it.
+- `src/projects.js`: the list of projects, and every address, title, and description
 - `src/components/earth.js`: the 3D Earth and Moon, the aurora ring, and the camera moves, using three.js
 - `src/components/moon.js`: where the Moon sits, and how the camera swings around to it
 - `src/components/terrain.js`: the simulated Moon ground and rover view on the rover page

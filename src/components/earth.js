@@ -2,7 +2,7 @@
 // Earth is shown at night with an aurora ring around each magnetic pole.
 // The ring moves toward the equator as Dst falls. Its position is a rough guide, not a forecast.
 import {
-  AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, NoColorSpace, PerspectiveCamera,
+  AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, DoubleSide, Euler, Group, Matrix4, Mesh, NoColorSpace, PerspectiveCamera,
   Points, Quaternion, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer
 } from "three";
 import {auroraEdge, edgeAt, nightShift, ringWidth, strength} from "./dst.js";
@@ -11,6 +11,7 @@ import {sunOver} from "./sun.js";
 import {showing, tiltTo} from "./turn.js";
 
 const RAD = Math.PI / 180;
+const SIDELIGHT = new Vector3(-0.82, 0.17, 0.55).normalize(); // where the sun is once the Moon is in front, as the camera sees it
 const FRAME_MS = 32;
 
 const place = (lat, lon) => new Vector3(
@@ -274,6 +275,18 @@ export function earth(box, pointers, behind, images, startDst) {
     pointer.style.setProperty("--lead", `${low ? 34 : Math.max(34, y - top + 10)}px`);
   }
 
+  // How Earth is turned once the Moon is in front: the real sun falls on both from the left, and north is as near the top as that allows.
+  // Day and night stay true on Earth's map. Only the place you're looking from is chosen, so the Moon's phase isn't today's.
+  function sunlit() {
+    const basis = (toSun, north) => {
+      const up = north.clone().addScaledVector(toSun, -north.dot(toSun)).normalize();
+      return new Matrix4().makeBasis(toSun, up, new Vector3().crossVectors(toSun, up));
+    };
+    const facing = new Quaternion().setFromEuler(new Euler(view.pitch, view.yaw, 0, "YXZ"));
+    const turn = basis(SIDELIGHT.clone().applyQuaternion(facing), Y.clone().applyQuaternion(facing));
+    return new Quaternion().setFromRotationMatrix(turn.multiply(basis(shared.sun.value, Y).transpose()));
+  }
+
   function pose() {
     const {spin, tilt} = turns.earth;
     // While zooming, the globe turns until northern Canada is ahead.
@@ -283,6 +296,7 @@ export function earth(box, pointers, behind, images, startDst) {
     spinTurn.setFromAxisAngle(Y, (spin + away * turned) * RAD);
     tiltTurn.setFromAxisAngle(X, (tilt + (LANDING.tilt - tilt) * turned) * RAD);
     globe.quaternion.multiplyQuaternions(tiltTurn, spinTurn);
+    if (side) globe.quaternion.slerp(sunlit(), side);
     globe.updateMatrixWorld();
     sunward.value.copy(shared.sun.value).applyQuaternion(globe.quaternion);
     const spot = anchor();

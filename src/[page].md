@@ -1,5 +1,5 @@
 ---
-title: Andrew White
+title: null
 ---
 
 <div class="space">
@@ -31,7 +31,7 @@ title: Andrew White
 <div class="sky" aria-hidden="true"><canvas id="stars"></canvas><canvas id="aurora"></canvas></div>
 <header class="hero">
 <div class="intro">
-<a class="back" href="#">Back to Earth</a>
+<a class="back" href="/">Back to Earth</a>
 <h1 class="projectTitle" tabindex="-1"></h1>
 <p class="status badge"></p>
 </div>
@@ -109,7 +109,7 @@ title: Andrew White
 <div class="project lunar" id="page-lost-moon-rover" hidden>
 <header class="hero">
 <div class="intro">
-<a class="back" href="#moon">Back to the Moon</a>
+<a class="back" href="/moon">Back to the Moon</a>
 <h1 class="projectTitle" tabindex="-1"></h1>
 <p class="status badge"></p>
 </div>
@@ -158,7 +158,7 @@ import {errorBars} from "./components/errorBars.js";
 import {gapChart} from "./components/gapChart.js";
 import {lowest} from "./components/storms.js";
 import {roverDemo} from "./components/terrain.js";
-import {bodies, bodyAt, linkTo, projectAt, projects} from "./projects.js";
+import {addressOf, bodies, bodyAt, linkTo, oldLink, pageAt, paths, projectAt, projects} from "./projects.js";
 
 const now = await FileAttachment("data/space-weather.json").json();
 const results = await FileAttachment("data/storms.json").json();
@@ -248,7 +248,6 @@ function swap(project) {
   document.documentElement.dataset.view = project ? "project" : "space";
   for (const p of projects) pageOf(p).hidden = p !== project;
   $(project ? "groundSlot" : "spaceSlot").append(document.querySelector(".weather"));
-  document.title = project ? `${project.name} | Andrew White` : "Andrew White";
   scrollTo(0, 0);
   if (project && pageOf(project).contains($("roverDemo")) && !demoReady) {
     demoReady = true;
@@ -303,11 +302,16 @@ $("reset").onclick = () => {
   $("reset").hidden = true;
 };
 
+const old = oldLink(location.hash);
+if (old) history.replaceState(null, "", old);
+
 let at = null, moving = false; // at is the address being shown
 async function go() {
-  if (moving || location.hash === at) return;
+  const target = addressOf(location.pathname);
+  if (moving || target === at) return;
   moving = true;
-  const target = location.hash, next = projectAt(target), body = bodyAt(target);
+  document.title = pageAt(target).title;
+  const next = projectAt(target), body = bodyAt(target);
   const first = at === null, last = first ? undefined : projectAt(at), from = first ? body : bodyAt(at);
   const flying = globe && !calm.matches && !first;
   const plain = !first && !flying; // no flights: fade out, switch, and fade back in
@@ -344,7 +348,16 @@ async function go() {
 }
 window.leaving?.abort();
 window.leaving = new AbortController();
-addEventListener("hashchange", go, {signal: window.leaving.signal});
+addEventListener("popstate", go, {signal: window.leaving.signal});
+// Links between the views change the address without loading a new page, so the camera can fly there.
+addEventListener("click", (event) => {
+  const link = event.target.closest?.("a[href]");
+  if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (link.origin !== location.origin || !paths.includes(addressOf(link.pathname))) return;
+  event.preventDefault();
+  if (addressOf(link.pathname) !== addressOf(location.pathname)) history.pushState(null, "", link.pathname);
+  go();
+}, {signal: window.leaving.signal});
 phone.addEventListener("change", placeNav, {signal: window.leaving.signal});
 go();
 ```
