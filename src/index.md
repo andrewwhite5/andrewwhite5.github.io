@@ -16,6 +16,7 @@ title: Andrew White
 <button id="reset" aria-label="Reset the globe" title="Reset the globe" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.6 10A8 8 0 1 1 4 14"/></svg></button>
 <section class="weather" aria-label="Space weather">
 <p id="reading">Loading the latest reading…</p>
+<button id="trade" aria-label="Storm slider" aria-expanded="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
 <p id="explain">The aurora here follows Dst, a measure of how disturbed Earth’s magnetic field is. The further below zero, the stronger the storm.</p>
 <div class="scale">
 <label for="dst">Drag to change the storm</label>
@@ -119,9 +120,9 @@ title: Andrew White
 <h2>Finding a rover from what it sees</h2>
 <p>There’s no GPS on the Moon. A rover that loses track of its position can still look around, so one way to find it is to match what it sees to a map made from orbit.</p>
 <p>That’s the task in <a href="https://kelvins.esa.int/lunar-x-view/">Lunar X-view</a>, a European Space Agency competition. Its images are computer-generated from real Moon terrain. Each one shows the full circle around the rover, and the model has to work out where on the map it was taken.</p>
-<p><strong>Try it:</strong> drag the rover around the map to see how its view changes. The hard part is going the other way, from the view back to the map.</p>
 </div>
 <div class="rover-demo" id="roverDemo">
+<p class="try"><strong>Try it:</strong> drag the rover around the map to see how its view changes. This project works in the opposite direction, from the view back to the map.</p>
 <figure>
 <figcaption>The map from above</figcaption>
 <div class="area" tabindex="0" role="group" aria-label="Map of the ground. Use the arrow keys to move the rover."><canvas class="map" width="500" height="500"></canvas><i class="rover"></i></div>
@@ -180,7 +181,7 @@ for (const project of projects) {
 }
 let demoReady = false; // the rover demo is built the first time its page opens
 trees(document.querySelector(".trees"));
-const when = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC"});
+const when = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC"});
 const peak = lowest(results.may, "observed").observed;
 const globe = earth($("globe"), {earth: $("earthPointer"), moon: $("moonPointer")}, $("behind"), {
   night: await FileAttachment("images/earth-night.jpg").url(),
@@ -224,7 +225,7 @@ slider.oninput = () => {
 };
 $("latest").onclick = showLatest;
 $("storm").onclick = showPeak;
-for (const id of ["dst", "latest", "storm"]) $(id).disabled = false;
+for (const id of ["dst", "latest", "storm", "trade"]) $(id).disabled = false;
 showLatest();
 stormChart($("may"), results.may, "May 2024");
 stormTable($("mayNumbers"), results.may);
@@ -258,6 +259,7 @@ function swap(project) {
 // Which globe is in front, and what the button on the other one says.
 function face(body) {
   document.documentElement.dataset.body = body;
+  trade(false);
   const other = bodies[body === "moon" ? "earth" : "moon"];
   $("behind").href = other.link;
   $("behind").setAttribute("aria-label", `Go to ${other.name}`);
@@ -267,6 +269,28 @@ function face(body) {
 // On phones the project list sits in the panel at the bottom. On wider screens it sits under the name.
 const phone = matchMedia("(max-width: 700px)");
 const nav = document.querySelector(".front nav");
+// There, tapping the reading makes the storm slider rise into the list's place, and tapping it again shrinks it back.
+function trade(open) {
+  if (open === $("spaceSlot").classList.contains("trying")) return;
+  const parts = [nav, document.querySelector(".scale")];
+  const heights = () => parts.map((part) => part.offsetHeight);
+  const before = heights();
+  for (const part of parts) for (const move of part.getAnimations()) move.cancel();
+  $("spaceSlot").classList.toggle("trying", open);
+  $("trade").setAttribute("aria-expanded", open);
+  if (calm.matches) return;
+  heights().forEach((after, i) => {
+    if (after === before[i]) return;
+    const shared = {visibility: "visible", overflow: "hidden"};
+    parts[i].animate([{...shared, height: `${before[i]}px`, opacity: +(after < before[i])},
+      {...shared, height: `${after}px`, opacity: +(after > before[i])}], {duration: 350, easing: "ease-in-out"});
+  });
+}
+$("trade").onclick = () => {
+  const open = !$("spaceSlot").classList.contains("trying");
+  trade(open);
+  if (!open) showLatest();
+};
 const placeNav = () => (phone.matches ? $("reset").after(nav) : document.querySelector(".front").append(nav));
 placeNav();
 

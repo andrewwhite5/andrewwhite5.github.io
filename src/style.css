@@ -53,7 +53,8 @@ html[data-body="moon"] #haze { background: radial-gradient(circle at 50% 60%, #3
 #reset { position: fixed; top: auto; left: 67%; bottom: 14px; transform: translateX(-50%); display: grid; place-items: center; width: 44px; padding: 0; border-radius: 50%; }
 #reset[hidden] { display: none; }
 #reset:hover { background: rgb(238 242 230 / 0.12); }
-#reset svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#reset svg { width: 24px; height: 24px; }
+#reset svg, #trade svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .pointer { opacity: calc(var(--text, 1) * var(--shows, 1)); }
 /* The pointer's origin sits exactly on its spot: the aurora, or a place on the Moon. Its dot, line and label hang from there. */
 .pointer { position: absolute; left: 0; top: 0; width: 0; height: 0; color: var(--ink); }
@@ -78,6 +79,7 @@ h1 { font-size: clamp(44px, 7vw, 88px); font-weight: 600; }
 #reading strong { display: block; font-size: 24px; line-height: 1.2; font-weight: 600; }
 #reading span, #explain { color: var(--dim); }
 #explain { margin-top: 10px; }
+#trade { display: none; }
 .scale { margin-top: 14px; --thumb: 24px; }
 .scale label { font-weight: 500; }
 input[type="range"] { appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
@@ -97,7 +99,8 @@ button { position: absolute; top: 0; height: 44px; padding: 8px 0 0; border: 0; 
 :disabled { opacity: 0.55; cursor: default; }
 .lunar .hero { min-height: 0; padding-bottom: clamp(36px, 7vh, 72px); }
 .lunar { background: linear-gradient(#05070b, #0b1119 420px); --ground: transparent; --card: #1a1e25; --line: #333a45; }
-.rover-demo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 24px clamp(24px, 4vw, 48px); }
+.rover-demo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 24px clamp(24px, 4vw, 48px); padding: clamp(16px, 2.2vw, 28px); border: 1px solid var(--line); border-radius: 12px; background: rgb(0 0 0 / 0.18); }
+.try { grid-column: 1 / -1; text-wrap: pretty; }
 .area { position: relative; margin-top: 10px; cursor: grab; touch-action: none; }
 .area canvas, .view { display: block; width: 100%; border-radius: 8px; }
 .view { margin-top: 10px; }
@@ -178,12 +181,24 @@ footer { color: var(--dim); font-size: 14px; max-width: 78ch; padding-top: 28px;
 @media (max-width: 700px) {
   .front { right: 16px; top: 28px; text-align: center; }
   .front > p { margin: 8px auto 0; }
-  /* One panel: the list of projects, with the latest reading under it. The slider is on the storm page. */
+  /* One panel: the list of projects, with the latest reading under it. Tapping the reading trades the list for the storm slider. */
   #spaceSlot { bottom: 16px; padding: 14px 20px; border-radius: 14px; background: rgb(11 15 23 / 0.72); }
-  #projectLinks { column-gap: 8px; }
+  #projectLinks { grid-template-columns: 1fr max-content; column-gap: 8px; }
+  nav a span { width: fit-content; }
+  nav .badge { margin-left: auto; }
   #spaceSlot nav { margin: 0; max-height: 36vh; overflow-y: auto; }
   #spaceSlot .weather { background: none; padding: 10px 0 0; margin-top: 8px; border-top: 1px solid var(--line); border-radius: 0; font-size: 14px; }
-  #spaceSlot #explain, #spaceSlot .scale { display: none; }
+  #spaceSlot #explain { display: none; }
+  #spaceSlot .weather { position: relative; display: grid; grid-template-columns: 1fr max-content; align-items: center; }
+  #spaceSlot .scale { grid-column: 1 / -1; }
+  /* Whichever of the two is put away has no height. */
+  #spaceSlot.trying nav, #spaceSlot:not(.trying) .scale { height: 0; margin: 0; overflow: hidden; visibility: hidden; }
+  #spaceSlot.trying .weather { padding: 0; margin: 0; border-color: transparent; }
+  /* The whole reading can be tapped, and its arrow lines up with the badges above. */
+  #spaceSlot #trade { display: grid; place-items: center; position: static; width: 34px; height: 34px; padding: 0; border: 1px solid var(--pale); border-radius: 50%; }
+  #trade::after { content: ""; position: absolute; inset: 0 0 auto; height: 50px; }
+  #trade svg { width: 18px; height: 18px; }
+  #spaceSlot.trying #trade svg { transform: rotate(180deg); }
   #spaceSlot #reading strong { font-size: 16px; }
   .rover-demo { grid-template-columns: minmax(0, 1fr); }
   #reset { position: absolute; left: auto; right: 0; bottom: 100%; transform: none; }
@@ -192,6 +207,7 @@ footer { color: var(--dim); font-size: 14px; max-width: 78ch; padding-top: 28px;
   #spaceSlot #explain { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  #spaceSlot .weather, #spaceSlot .scale, #trade svg { transition: 350ms ease-in-out; transition-property: margin, padding, border-color, transform; }
   html[data-view="project"] .trees { animation: rise 1.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
   @keyframes rise { from { transform: translate(-50%, 45%); } }
 }
