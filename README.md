@@ -1,6 +1,6 @@
 # Portfolio hub
 
-Andrew White's project hub, built with [Observable Framework](https://observablehq.com/framework/). Not published yet.
+Andrew White's project hub, built with [Observable Framework](https://observablehq.com/framework/). The site is a work in progress.
 
 ## Running it
 
@@ -37,8 +37,6 @@ npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading, proje
 - `src/data/storms.json`: hourly Dst and forecasts for May 2024, how far each model missed every storm's peak (newer storms and the competition's), and each method's errors. Written by `scripts/export_storms.py` from the geomag-storm-forecast repo's results and saved forecasts
 - `test/`: the checks that `npm.cmd test` runs
 
-## Before publishing
+## Data
 
-- Remove the `noindex` line in `observablehq.config.js`.
-- Set up an hourly rebuild, so the saved Dst reading stays fresh.
-- Provisional Dst from Kyoto is for non-commercial use.
+The Dst readings are provisional and come from the WDC for Geomagnetism, Kyoto, for non-commercial use.
