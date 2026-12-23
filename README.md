@@ -35,6 +35,7 @@ npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading, proje
 - `src/style.css`: the colors, fonts and layout
 - `src/data/space-weather.json.js`: saves the latest Dst when the site is built, using `latest-dst.js` to get it from NOAA
 - `src/data/storms.json`: hourly Dst and forecasts for May 2024, how far each model missed every storm's peak (newer storms and the competition's), and each method's errors. Written by `scripts/export_storms.py` from the geomag-storm-forecast repo's results and saved forecasts
+- `.github/workflows/publish.yml`: tests, builds and publishes the site on every push, and every hour so the saved Dst stays fresh
 - `test/`: the checks that `npm.cmd test` runs
 
 ## Data
