@@ -1,6 +1,6 @@
-# Portfolio hub
+# andrewwhite5.github.io
 
-Andrew White's project hub, built with [Observable Framework](https://observablehq.com/framework/). The site is a work in progress.
+Andrew White's personal site, built with [Observable Framework](https://observablehq.com/framework/). The site is a work in progress.
 
 ## Running it
 

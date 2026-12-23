@@ -4,7 +4,7 @@ The storm charts use the live satellite test: the same trained models run on arc
 readings, the kind of data they were trained and judged on in the competition. The error table covers every
 hour since 2021, which only NASA's OMNI data does.
 
-Run it from inside that repo:  uv run python ../portfolio-hub/scripts/export_storms.py
+Run it from inside that repo:  uv run python <path to this repo>/scripts/export_storms.py
 """
 import json
 from pathlib import Path
