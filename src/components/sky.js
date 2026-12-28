@@ -5,6 +5,9 @@
 import {strength} from "./dst.js";
 
 const W = 240, H = 135, FRAME_MS = 80;
+// How wide each ray is drawn, and how many pixels wide its picture is. Rays start 1 apart, so they overlap.
+// The picture is an exact multiple of the ray, so they add up evenly even in browsers that don’t smooth edges, such as on an iPad.
+const RAY = 4, STRIP = 4 * RAY;
 
 const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 const rgba = (c, a) => `rgba(${c.join(",")},${a})`;
@@ -39,7 +42,7 @@ export function sky(canvas, stars, dst, treetops) {
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   // Two kinds of ray: mostly green, and the tall magenta ones that storms add.
-  const strips = [0, 1].map(() => Object.assign(document.createElement("canvas"), {width: 1, height: 64}));
+  const strips = [0, 1].map(() => Object.assign(document.createElement("canvas"), {width: STRIP, height: 64}));
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let target = strength(dst), s = target, last = 0;
 
@@ -51,9 +54,15 @@ export function sky(canvas, stars, dst, treetops) {
     fill.addColorStop(0.65, rgba(mid, 0.75));
     fill.addColorStop(0.88, rgba(low, 0.7));
     fill.addColorStop(1, rgba(low, 0));
-    g.clearRect(0, 0, 1, 64);
+    // Fades out to both sides, so overlapping rays add up evenly. Hard edges left a woven pattern where rays lean.
+    const sides = g.createLinearGradient(0, 0, STRIP, 0);
+    for (const [at, alpha] of [[0, 0], [0.5, 1], [1, 0]]) sides.addColorStop(at, `rgba(0,0,0,${alpha})`);
+    g.globalCompositeOperation = "copy";
     g.fillStyle = fill;
-    g.fillRect(0, 0, 1, 64);
+    g.fillRect(0, 0, STRIP, 64);
+    g.globalCompositeOperation = "destination-in";
+    g.fillStyle = sides;
+    g.fillRect(0, 0, STRIP, 64);
   }
 
   function draw(t) {
@@ -82,12 +91,12 @@ export function sky(canvas, stars, dst, treetops) {
         // Lean each ray toward a point above the screen.
         const lean = (s * (x - W * 0.56)) / (H * 1.9);
         ctx.setTransform(1, 0, lean, 1, x, y);
-        const alpha = (0.15 + 0.49 * s ** 0.6) * ray * (0.2 + 0.8 * fold);
+        const alpha = (0.09 + 0.29 * s ** 0.6) * ray * (0.2 + 0.8 * fold);
         ctx.globalAlpha = alpha * (1 - 0.85 * pink);
-        ctx.drawImage(strips[0], 0, -h * (1 - 0.35 * s), 1.2, h * (1 - 0.35 * s));
+        ctx.drawImage(strips[0], -RAY / 2, -h * (1 - 0.35 * s), RAY, h * (1 - 0.35 * s));
         if (pink > 0.02) {
           ctx.globalAlpha = alpha * pink;
-          ctx.drawImage(strips[1], 0, -h * 1.15, 1.2, h * 1.15);
+          ctx.drawImage(strips[1], -RAY / 2, -h * 1.15, RAY, h * 1.15);
         }
       }
     }

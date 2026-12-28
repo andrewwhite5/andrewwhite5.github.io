@@ -33,11 +33,14 @@ npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading, proje
 - `src/components/sky.js`: the aurora backdrop, driven by Dst
 - `src/components/trees.js`: the pine treetops below the sky
 - `src/components/stormChart.js`: the May 2024 chart and its table
+- `src/components/sunstorm.js`: the four animated scenes of how a geomagnetic storm happens
+- `src/components/player.js`: the play button for the May 2024 replay
+- `src/components/terms.js`: the short explanations that open from terms with a dotted underline
 - `src/components/stormDots.js`: the two charts of how far each model missed every storm's peak, and their tables
 - `src/components/svg.js`: helpers the charts share
 - `src/components/gapChart.js`: the gap between the top two models in five versions of the test
 - `src/components/errorBars.js`: the table of forecast errors, with bars
-- `src/components/storms.js`: finds a storm's peak and averages how far a model missed it
+- `src/components/storms.js`: finds a storm's peak, averages how far a model missed it, and sets the pace of the replay
 - `src/style.css`: the colors, fonts and layout
 - `src/data/space-weather.json.js`: saves the latest Dst when the site is built, using `latest-dst.js` to get it from NOAA
 - `src/data/storms.json`: hourly Dst and forecasts for May 2024, how far each model missed every storm's peak (newer storms and the competition's), and each method's errors. Written by `scripts/export_storms.py` from the geomag-storm-forecast repo's results and saved forecasts

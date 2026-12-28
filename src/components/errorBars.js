@@ -1,3 +1,5 @@
+import {term} from "./terms.js";
+
 // A table of each method's typical error, with a bar behind every number. Both columns share one scale.
 const NAMES = {
   first: "1st place", second: "2nd place", tutorial: "Tutorial model", formula: "Physics formula", persistence: "Same as last reading"
@@ -23,11 +25,12 @@ export function errorBars(body, errors) {
   };
   const group = (title) => {
     const tr = document.createElement("tr");
-    const th = Object.assign(document.createElement("th"), {colSpan: 3, scope: "colgroup", textContent: title, className: "group"});
+    const th = Object.assign(document.createElement("th"), {colSpan: 3, scope: "colgroup", className: "group"});
+    th.append(...title);
     tr.append(th);
     return tr;
   };
   body.replaceChildren(
-    group("Sees only the solar wind"), ...errors.filter((d) => !d.seesDst).map(row),
-    group("Also sees the latest Dst"), ...errors.filter((d) => d.seesDst).map(row));
+    group(["Sees only the solar wind"]), ...errors.filter((d) => !d.seesDst).map(row),
+    group(["Also sees the latest ", term("dst", "Dst")]), ...errors.filter((d) => d.seesDst).map(row));
 }

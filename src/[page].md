@@ -10,18 +10,18 @@ title: null
 <div class="front">
 <h1>Andrew White</h1>
 <p>A collection of my data projects.</p>
-<nav aria-label="Projects"><h2>Projects</h2><div id="projectLinks"></div></nav>
+<nav aria-label="Projects"><h2>Projects</h2><div id="projectLinks"></div><a id="credit"></a></nav>
 </div>
 <div id="spaceSlot">
-<button id="reset" aria-label="Reset the globe" title="Reset the globe" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.6 10A8 8 0 1 1 4 14"/></svg></button>
+<button class="icon" id="reset" aria-label="Reset the globe" title="Reset the globe" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.6 10A8 8 0 1 1 4 14"/></svg></button>
 <section class="weather" aria-label="Space weather">
 <p id="reading">Loading the latest reading…</p>
-<button id="trade" aria-label="Storm slider" aria-expanded="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
-<p id="explain">The aurora here follows Dst, a measure of how disturbed Earth’s magnetic field is. The further below zero, the stronger the storm.</p>
+<button class="icon" id="trade" aria-label="Storm slider" aria-expanded="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
 <div class="scale">
+<p id="explain">The aurora here follows Dst, a measure of how disturbed Earth’s magnetic field is. The further below zero, the stronger the storm.</p>
 <label for="dst">Drag to change the storm</label>
 <input id="dst" type="range" min="0" max="406" step="1" value="0" disabled>
-<div class="marks"><button id="latest" disabled>Latest</button><button id="storm" disabled>May 2024 peak</button></div>
+<div class="marks"><button class="quiet" id="latest" disabled>Latest</button><button class="quiet" id="storm" disabled>May 2024 peak</button></div>
 </div>
 </section>
 </div>
@@ -39,11 +39,60 @@ title: null
 <svg class="trees" aria-hidden="true"><path class="far"/><path class="near"/></svg>
 </header>
 <main class="ground">
-<article class="card wide">
+<article class="card opening">
 <div class="finding">
-<h2>The 2nd-place model handled the biggest storms better</h2>
-<p>NOAA’s MagNet competition ranked models that forecast geomagnetic storms from the solar wind. I retrained its top two and checked how far each one’s forecast missed the peak of every storm. Both charts use the same kind of input the models were trained on: real-time readings from the satellites that watch the solar wind.</p>
-<p><strong>How to read the charts:</strong> each storm has two dots, one for each model. The lower the dot, the smaller the miss, in nanoteslas (nT).</p>
+<h2>In May 2024, a storm from the Sun hit Earth</h2>
+<p>It sent <a href="https://science.nasa.gov/science-research/heliophysics/what-nasa-is-learning-from-the-biggest-geomagnetic-storm-in-20-years/">GPS-guided tractors off course</a> in planting season, pushed flights across the Atlantic farther south, and lit up skies <a href="https://www.cbsnews.com/news/how-do-solar-storms-affect-electronics-gps-power-grid-internet">as far south as Mexico</a>.</p>
+<p>Nobody can stop a storm like that, but a good forecast gives people time to prepare. I tested how well the top two models from a forecasting competition handle the big ones.</p>
+</div>
+</article>
+<article class="card">
+<div class="finding">
+<h2>What is a geomagnetic storm?</h2>
+<p>It’s what happens when a cloud of charged particles from the Sun disturbs the magnetic field around Earth.</p>
+</div>
+<figure class="sunstorm" id="sunstorm">
+<div class="scene">
+<canvas class="glass" aria-hidden="true"></canvas>
+<canvas class="sheet" role="img" aria-label="An animated illustration in four scenes. The text below describes each one."></canvas>
+<p class="unscaled">Not to scale</p>
+<p class="caption" aria-live="polite"></p>
+<button class="icon left" aria-label="Previous scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="icon right" aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<ol id="sunstormSteps">
+<li data-line="The Sun throws out a cloud of charged particles."><strong>The Sun throws out a cloud.</strong> It’s made of charged particles and carries its own magnetic field. Telescopes in space can spot it leaving. Most take a few days to reach Earth, but the fastest take <a href="https://www.spaceweather.gov/phenomena/coronal-mass-ejections">less than a day</a>.</li>
+<li data-line="A satellite feels it before Earth does."><strong>A satellite feels it first.</strong> Satellites about <a href="https://science.nasa.gov/mission/dscovr/">1.5 million km</a> from Earth, 1% of the way to the Sun, measure the cloud as it passes. That often gives <a href="https://www.spaceweather.gov/phenomena/coronal-mass-ejections">15 to 60 minutes</a> of warning. The models I tested use these readings.</li>
+<li data-line="Most of it flows around Earth’s magnetic field."><strong>Earth’s field is disturbed.</strong> The cloud parts like water around a rock. But if the cloud’s magnetic field points the opposite way to Earth’s, some of it gets in through the long tail on the night side.</li>
+<li data-line="Some particles get trapped, and the aurora grows."><strong>Some particles get trapped.</strong> They circle Earth in a giant ring. Others race down toward the poles and light up the aurora. On the ground, GPS drifts and unwanted currents can flow through power lines.</li>
+</ol>
+</figure>
+<div class="finding">
+<p><strong>How strong is a storm?</strong> Scientists use a number called Dst, which tracks how much that giant ring weakens Earth’s magnetic field at the ground. It’s measured in nanoteslas (nT). Near zero is quiet, −100 is an intense storm, and May 2024 reached −406.</p>
+</div>
+</article>
+<article class="card">
+<div class="finding">
+<h2>In May 2024, 2nd place came much closer to the peak</h2>
+<p>NOAA, the US weather and ocean agency, ran a competition called MagNet to find the best models for forecasting <button class="term" data-term="dst">Dst</button>. The models use readings of the solar wind, the stream of particles that always flows from the Sun. I retrained the 1st place and 2nd place models and gave them the readings from May 2024, to see what they would have forecast an hour ahead. The replay shows them trying to keep up.</p>
+</div>
+<figure class="replay">
+<div class="window" aria-hidden="true"><canvas class="stars"></canvas><canvas class="aurora"></canvas><svg class="trees"><path class="far"/><path class="near"/></svg><p id="mayHour"></p></div>
+<button class="solid play" id="mayPlay"></button>
+<figcaption><span>Dst during the May 2024 storm, in <button class="term" data-term="nt">nT</button></span> <span class="keys"><span class="key"><i class="observed"></i>Observed</span> <span class="key"><i class="first"></i>1st place</span> <span class="key"><i class="second"></i>2nd place</span></span></figcaption>
+<div class="chart" id="may"></div>
+<details><summary>Show the numbers</summary><div class="scroll"><table><thead><tr><th>Hour (UTC)</th><th>Observed</th><th>1st place</th><th>2nd place</th></tr></thead><tbody id="mayNumbers"></tbody></table></div></details>
+</figure>
+<div class="finding">
+<p>This was the biggest of the 27 newer storms I tested, reaching −406 nT at 02:00 UTC on 11 May. Both models followed Dst down as it fell. 1st place bottomed out at −311 nT three hours before the peak, then eased off while the storm kept deepening. 2nd place eased off less, then fell further, and reached its lowest point, −376 nT, three hours after the peak. At their deepest, 2nd place was about 30 nT short of the peak and 1st place about 95 nT short.</p>
+<p class="caveat">The forecasts were run afterwards on saved copies of the satellites’ real-time readings, the same kind of data the models were trained on. The sky is an illustration that follows the observed Dst.</p>
+</div>
+</article>
+<article class="card">
+<div class="finding">
+<h2>2nd place’s lead in big storms isn’t certain</h2>
+<p>One storm could be luck, so I checked 65 of them. For each storm, I measured each model’s peak error: the difference between the lowest <button class="term" data-term="dst">Dst</button> it forecast and the lowest Dst observed, even if they came at different hours.</p>
+<p><strong>How to read the charts:</strong> each storm has two dots, one for each model. The lower the dot, the smaller the miss, in <button class="term" data-term="nt">nT</button>.</p>
 </div>
 <div class="pair">
 <figure>
@@ -58,51 +107,59 @@ title: null
 </figure>
 </div>
 <div class="finding">
-<p>In the competition’s storms, the two were about even: 1st place missed the peak by 38 nT on average and 2nd place by 39 nT. Each was closer in half of them. In the newer storms, 2nd place missed by 28 nT on average and 1st place by 34. With only 27 storms, the true gap could be anywhere from −2 to 15 nT, so that isn’t a clear difference.</p>
-<p>The biggest storms are where they differ most. In the six that reached −200 nT or lower, 1st place missed by 67 nT on average and 2nd place by 40, and 2nd place was closer in four of them. In the competition’s four storms that strong, each was closer in two, and 1st place did better on average: 85 nT against 94. Across all ten, 2nd place missed by 61 nT and 1st place by 74.</p>
-<p class="caveat">I only looked at the storms of −200 nT or lower on their own after seeing the results, so that split describes what happened rather than testing it. Ten storms are also too few to be sure.</p>
-<a class="open" href="https://github.com/andrewwhite5/geomag-storm-forecast">See the geomagnetic storm audit on GitHub</a>
+<p>In the competition’s 38 storms, the models were about even, with a mean absolute peak error of 38 nT for 1st place and 39 nT for 2nd. In the 27 newer storms, 2nd place led 28 nT to 34, but the <button class="term" data-term="interval">95% confidence interval</button> for the gap (−2 to 15 nT) includes zero. My first test, on NASA’s cleaned-up data, did find a clear gap (1 to 19 nT), but only just. I show the satellites’ real-time readings here because they’re the kind of data the models were trained on.</p>
+<p>2nd place’s lead comes from the biggest storms. In the ten at −200 nT or lower, its mean error was 61 nT and 1st place’s was 74. In the other 55, both were about 30.</p>
+<p>That lead isn’t certain. The interval for the gap in those ten is −17 to 36 nT, and two storms matter most. The gap is 12 nT, but it falls to 6 without May 2024, and rises to 25 without the competition storm that 2nd place missed by 236 nT. That one storm is also why 1st place did better across the competition’s four (85 nT against 94), while 2nd place did better across the six newer ones (40 nT against 67).</p>
+<p class="caveat">I chose the −200 nT cutoff after seeing the results, so this describes what happened rather than testing it.</p>
 </div>
 </article>
 <article class="card">
+<details class="how">
+<summary><h2>How I tested this</h2><span>Retrained models, a rule set in advance, and overall scores</span></summary>
+<p>The charts above use the same kind of input the models were trained on: real-time readings from the satellites that watch the <button class="term" data-term="solarWind">solar wind</button>. I also tried other data and other ways to score the models.</p>
+<section class="part">
 <div class="finding">
-<h2>Only the original test shows a clear gap</h2>
-<p>I set a rule in advance for comparing the two at storm peaks, and first ran it on NASA’s cleaned-up data. On NASA’s data, 1st place missed by 36.9 nT and 2nd place by 27.2, and the true gap was somewhere from 1 to 19 nT: a clear difference.</p>
-<p>But NASA shifts its times to when the solar wind reaches Earth, about an hour later than the satellite readings the models were trained on. On those satellite readings, the gap shrinks to 6.3 nT and is no longer clear.</p>
-<p>2nd place came closer on average in all five versions of the test, but only the original shows a clear gap.</p>
+<h3>My 2nd place model matches the original code</h3>
+<p>I trained each model five times and averaged the errors. On the competition’s full test file, 1st place’s <button class="term" data-term="rmse">RMSE</button> was 11.67 <button class="term" data-term="nt">nT</button> and 2nd place’s was 11.85. The published scores are 11.13 and 11.25, but they seem to cover only part of those hours, so they aren’t an exact comparison.</p>
+<p>As a stronger check, I ran the 2nd place author’s original code. It averaged 11.85 nT too. I haven’t done that for 1st place. The <a href="https://github.com/andrewwhite5/geomag-storm-forecast#port-check-result">details are on GitHub</a>.</p>
+</div>
+</section>
+<section class="part">
+<div class="finding">
+<h3>Only the original test shows a clear gap</h3>
+<p>Before testing, I set a rule for comparing the two: take the gap in mean absolute peak error, then get a <button class="term" data-term="interval">95% confidence interval</button> for it by resampling the storms (a bootstrap). The gap only counts as clear if the interval excludes zero. I first ran it on NASA’s cleaned-up data, where 1st place missed by 36.9 nT and 2nd place by 27.2. The interval was 1 to 19 nT, which counts as clear, but only just.</p>
+<p>NASA’s data differs from the readings the models were trained on. It’s cleaned up, and its times are shifted by about an hour, to when the solar wind reaches Earth. On the satellite readings, the gap is 6.3 nT and the interval includes zero.</p>
+<p>The other versions undo NASA’s time shift, drop readings marked as suspect, or keep only the 21 storms with the best data. 2nd place came closer on average in all five versions of the test, but only the original shows a clear gap. The versions reuse the same storms, so they show how much the choice of data matters. They aren’t five separate confirmations. I added the other four, and the check on the competition’s 38 storms, after seeing the first result.</p>
 </div>
 <figure>
 <figcaption>How much closer 2nd place came to storm peaks, in nT</figcaption>
 <div class="chart" id="gap"></div>
 </figure>
-</article>
-<article class="card">
+</section>
+<section class="part">
 <div class="finding">
-<h2>In May 2024, 2nd place came much closer to the peak</h2>
-<p>This was the biggest of the newer storms, reaching −406 nT at 02:00 UTC on 11 May. Both models followed Dst down as it fell. 1st place bottomed out at −311 nT three hours before the peak, then eased off while the storm kept deepening.</p>
-<p>At their deepest, 2nd place was about 29 nT short of the peak and 1st place about 95 nT short.</p>
-<p class="caveat">These are one-hour-ahead forecasts, run afterwards on the satellites’ archived real-time readings, the same kind of data the models were trained on.</p>
-</div>
-<figure>
-<figcaption>Dst during the May 2024 storm, in nT <span class="keys"><span class="key"><i class="observed"></i>Observed</span> <span class="key"><i class="first"></i>1st place</span> <span class="key"><i class="second"></i>2nd place</span></span></figcaption>
-<div class="chart" id="may"></div>
-<details><summary>Show the numbers</summary><div class="scroll"><table><thead><tr><th>Hour (UTC)</th><th>Observed</th><th>1st place</th><th>2nd place</th></tr></thead><tbody id="mayNumbers"></tbody></table></div></details>
-</figure>
-</article>
-<article class="card">
-<div class="finding">
-<h2>The overall score says little about big storms</h2>
-<p>Across all hours since 2021, 1st place is still slightly ahead. But strong storm hours, at −100 nT or lower, are only about 0.6% of them. A model can do badly there and still post a good overall score.</p>
+<h3>The overall score says little about big storms</h3>
+<p>Across all hours since 2021, 1st place has the lower RMSE, 12.6 nT against 13.3. In strong storm hours, at −100 nT or lower, the order flips: 2nd place has 44.3 nT and 1st place 58.4. Those hours are only about 0.6% of the total, so the overall score hides it. The order didn’t flip on the competition’s test data, where 1st place had 52 nT and 2nd place 58, mostly because of the one storm that 2nd place missed by 236 nT.</p>
 <p class="caveat">The table uses NASA’s data, because it’s the only kind that covers every hour since 2021.</p>
 </div>
 <figure>
-<figcaption>Typical forecast error (RMSE), in nT. Lower is better.</figcaption>
+<figcaption><span>Typical size of a miss (RMSE), in nT. Lower is better.</span></figcaption>
 <table class="errors"><thead><tr><th>Method</th><th>All hours</th><th>Strong storm hours</th></tr></thead><tbody id="errors"></tbody></table>
-<p class="readout">The bottom two start from the latest measured Dst, which the models never see, so comparing the two groups isn’t like for like.</p>
+<p class="readout">The tutorial model is the example the competition gave to entrants. The bottom two beat all three models, but they start from the latest measured Dst, which the models never see. That shows how much a recent reading helps.</p>
 </figure>
+</section>
+</details>
+</article>
+<article class="card">
+<div class="finding">
+<h2>What I’d take from this</h2>
+<p>I’d lean toward 2nd place for big storms, but these results can’t settle it. Ten storms are too few, one or two of them change the size of the gap a lot, and I chose the −200 <button class="term" data-term="nt">nT</button> cutoff after seeing the results.</p>
+<p>I’m surer about how to judge the models: on peak error as well as overall <button class="term" data-term="rmse">RMSE</button>. 1st place has the lower RMSE across all hours since 2021, but 2nd place does in strong storm hours, and the overall score hides that. Next, I’d test the same cutoff on new storms as they happen.</p>
+<a class="solid" href="https://github.com/andrewwhite5/geomag-storm-forecast">See the geomagnetic storm audit on GitHub</a>
+</div>
 </article>
 <footer>
-<p>Dst comes from the <a href="https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html">WDC for Geomagnetism, Kyoto</a>. The latest reading is taken from <a href="https://services.swpc.noaa.gov/products/kyoto-dst.json">NOAA’s copy of the Kyoto feed</a>, and the storm values are provisional. Model forecasts and scores are averages of five training runs. The real-time solar wind readings are from NOAA’s DSCOVR and NASA’s ACE satellites, and the cleaned-up data is NASA’s OMNI. The models are by Ammar Ali (1st place) and Belinda Trotta (2nd place), and the physics formula is from O’Brien and McPherron (2000). The <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/">day</a> and <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/">night</a> images of Earth are from NASA Earth Observatory.</p>
+<p>Dst comes from the <a href="https://wdc.kugi.kyoto-u.ac.jp/wdc/Sec3.html">WDC for Geomagnetism, Kyoto</a>. The latest reading is taken from <a href="https://services.swpc.noaa.gov/products/kyoto-dst.json">NOAA’s copy of the Kyoto feed</a>, and the storm values are provisional. Model forecasts and scores are averages of five training runs. The real-time solar wind readings are from NOAA’s DSCOVR and NASA’s ACE satellites, and the cleaned-up data is NASA’s OMNI. The models are by Ammar Ali (1st place) and Belinda Trotta (2nd place), and the physics formula is from O’Brien and McPherron (2000).</p>
 </footer>
 </main>
 </div>
@@ -115,35 +172,35 @@ title: null
 </div>
 </header>
 <main class="ground">
-<article class="card wide">
+<article class="card">
 <div class="finding">
 <h2>Finding a rover from what it sees</h2>
 <p>There’s no GPS on the Moon. A rover that loses track of its position can still look around, so one way to find it is to match what it sees to a map made from orbit.</p>
 <p>That’s the task in <a href="https://kelvins.esa.int/lunar-x-view/">Lunar X-view</a>, a European Space Agency competition. Its images are computer-generated from real Moon terrain. Each one shows the full circle around the rover, and the model has to work out where on the map it was taken.</p>
 </div>
 <div class="rover-demo" id="roverDemo">
-<p class="try"><strong>Try it:</strong> drag the rover around the map to see how its view changes. This project works in the opposite direction, from the view back to the map.</p>
+<p class="try"><strong>Try it:</strong> drag the rover around the map, and drag its view or press its arrows to look around. The competition asks for the reverse: given the view, find the spot on the map.</p>
 <figure>
 <figcaption>The map from above</figcaption>
-<div class="area" tabindex="0" role="group" aria-label="Map of the ground. Use the arrow keys to move the rover."><canvas class="map" width="500" height="500"></canvas><i class="rover"></i></div>
+<div class="area" tabindex="0" role="group" aria-label="Map of the ground. Use the arrow keys to move the rover."><div class="clip"><canvas class="map" width="640" height="640"></canvas><i class="cone"></i></div><i class="rover"></i></div>
 </figure>
 <figure>
 <figcaption>What the rover sees</figcaption>
-<canvas class="view" width="1080" height="330" role="img" aria-label="The view all the way around the rover, with north in the middle"></canvas>
-<div class="compass" aria-hidden="true"><span>South</span><span>West</span><span>North</span><span>East</span><span>South</span></div>
-<p class="readout">This ground is simulated. It isn’t from the competition or a real place on the Moon. The map is 2 km wide, with north at the top.</p>
+<div class="scene"><canvas class="view" tabindex="0" role="img" aria-label="What the rover sees. Use the left and right arrow keys to look around."></canvas>
+<button class="icon left" aria-label="Look left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="icon right" aria-label="Look right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="compass" aria-hidden="true"></div>
+<p class="unseen" id="facing" aria-live="polite"></p>
+<p class="readout">This ground is simulated. It isn’t from the competition or a real place on the Moon. The map is 2 km wide, with north at the top, and heights are true to scale.</p>
 </figure>
 </div>
 </article>
-<article class="card wide">
+<article class="card">
 <div class="finding">
 <h2>Results will come after the competition</h2>
 <p>I’m working on this now. The competition ends on 31 March 2027, and I’ll add my method, results, and code after that.</p>
 </div>
 </article>
-<footer>
-<p>The map of the Moon on the front page is from <a href="https://svs.gsfc.nasa.gov/4720">NASA’s Scientific Visualization Studio</a>, made with images from the Lunar Reconnaissance Orbiter.</p>
-</footer>
 </main>
 </div>
 
@@ -156,7 +213,10 @@ import {stormChart, stormTable} from "./components/stormChart.js";
 import {dotsTable, stormDots} from "./components/stormDots.js";
 import {errorBars} from "./components/errorBars.js";
 import {gapChart} from "./components/gapChart.js";
-import {lowest} from "./components/storms.js";
+import {player} from "./components/player.js";
+import {sunstorm} from "./components/sunstorm.js";
+import {lowest, pace} from "./components/storms.js";
+import {explainTerms, term} from "./components/terms.js";
 import {roverDemo} from "./components/terrain.js";
 import {addressOf, bodies, bodyAt, linkTo, oldLink, pageAt, paths, projectAt, projects} from "./projects.js";
 
@@ -180,7 +240,8 @@ for (const project of projects) {
   pageOf(project).querySelector(".status").textContent = project.status;
 }
 let demoReady = false; // the rover demo is built the first time its page opens
-trees(document.querySelector(".trees"));
+const [heroTrees, mayTrees] = document.querySelectorAll(".trees");
+for (const row of [heroTrees, mayTrees]) trees(row);
 const when = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC"});
 const peak = lowest(results.may, "observed").observed;
 const globe = earth($("globe"), {earth: $("earthPointer"), moon: $("moonPointer")}, $("behind"), {
@@ -191,8 +252,9 @@ const globe = earth($("globe"), {earth: $("earthPointer"), moon: $("moonPointer"
 }, now.dst);
 document.body.classList.toggle("flat", !globe);
 const hazeTint = (dst) => $("haze").style.setProperty("--storm", `${100 * strength(dst)}%`);
-const setSky = sky($("aurora"), $("stars"), now.dst, () => treetops(document.querySelector(".trees")));
-const signed = (v) => `${v < 0 ? "−" : ""}${Math.abs(v)} nT`;
+const setSky = sky($("aurora"), $("stars"), now.dst, () => treetops(heroTrees));
+const minus = (v) => `${v < 0 ? "−" : ""}${Math.abs(v)}`;
+const signed = (v) => `${minus(v)} nT`;
 
 // The slider runs from 0 (left) to the May 2024 peak, or to the latest reading if that is ever deeper.
 const slider = $("dst");
@@ -202,9 +264,10 @@ $("latest").parentElement.style.setProperty("--at", depth / slider.max);
 
 function show(dst, note) {
   const strong = document.createElement("strong");
-  strong.textContent = dst == null ? "No reading" : `${signed(dst)}, ${level(dst)}`;
+  if (dst == null) strong.textContent = "No reading";
+  else strong.append(`${minus(dst)} `, term("nt", "nT"), `, ${level(dst)}`);
   const line = document.createElement("span");
-  line.textContent = note;
+  line.append(...note);
   $("reading").replaceChildren(strong, line);
   slider.value = -(dst ?? 0);
   slider.setAttribute("aria-valuetext", strong.textContent);
@@ -214,20 +277,35 @@ function show(dst, note) {
 }
 
 const showLatest = () => show(now.dst, now.dst == null
-  ? "NOAA couldn’t be reached when this page was built"
-  : `Latest Dst, ${when.format(new Date(now.time))} UTC`);
-const showPeak = () => show(peak, "May 2024 peak, 11 May, 02:00 UTC");
+  ? ["NOAA couldn’t be reached when this page was built"]
+  : ["Latest ", term("dst", "Dst"), `, ${when.format(new Date(now.time))} UTC`]);
+const showPeak = () => show(peak, ["May 2024 peak, 11 May, 02:00 UTC"]);
 
 slider.oninput = () => {
   const dst = slider.value === "0" ? 0 : -slider.value;
   if (dst === peak) showPeak();
-  else show(dst, "Simulated Dst");
+  else show(dst, ["Simulated ", term("dst", "Dst")]);
 };
 $("latest").onclick = showLatest;
 $("storm").onclick = showPeak;
 for (const id of ["dst", "latest", "storm", "trade"]) $(id).disabled = false;
 showLatest();
-stormChart($("may"), results.may, "May 2024");
+
+// The May 2024 replay: the chart draws itself hour by hour, under a sky that follows the observed Dst.
+const setMaySky = sky(document.querySelector(".window .aurora"), document.querySelector(".window .stars"), peak, () => 0.68);
+const drawMay = stormChart($("may"), results.may, "May 2024", (hour) => {
+  const {time, observed} = hour ?? lowest(results.may, "observed");
+  const strong = document.createElement("span");
+  strong.textContent = level(observed);
+  $("mayHour").replaceChildren(`${when.format(new Date(time))} UTC: ${signed(observed)}, `, strong);
+  setMaySky(observed);
+});
+const hourAt = pace(results.may);
+player($("mayPlay"), 16, (progress) => drawMay(progress === 1 ? null : hourAt(progress)), "the storm", $("may"));
+sunstorm($("sunstorm"), {
+  day: await FileAttachment("images/earth-day.jpg").url(),
+  night: await FileAttachment("images/earth-night.jpg").url()
+});
 stormTable($("mayNumbers"), results.may);
 for (const [id, name] of [["competition", "storms in the competition’s test data"], ["newer", "storms from 2021 to October 2026"]]) {
   stormDots($(id), results[id], name);
@@ -260,6 +338,7 @@ function face(body) {
   document.documentElement.dataset.body = body;
   trade(false);
   const other = bodies[body === "moon" ? "earth" : "moon"];
+  Object.assign($("credit"), {href: bodies[body].credit.link, textContent: bodies[body].credit.text});
   $("behind").href = other.link;
   $("behind").setAttribute("aria-label", `Go to ${other.name}`);
   $("behind").firstElementChild.textContent = other.name.replace("the ", "");
@@ -349,6 +428,7 @@ async function go() {
 window.leaving?.abort();
 window.leaving = new AbortController();
 addEventListener("popstate", go, {signal: window.leaving.signal});
+explainTerms(window.leaving.signal);
 // Links between the views change the address without loading a new page, so the camera can fly there.
 addEventListener("click", (event) => {
   const link = event.target.closest?.("a[href]");

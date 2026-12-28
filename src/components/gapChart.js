@@ -5,7 +5,7 @@ export const VERSIONS = {
   nasa: "NASA’s data, the original test",
   nasaUnshifted: "NASA’s data, time shift undone",
   satellites: "Satellite readings",
-  satellitesStrict: "Satellite readings, flagged ones dropped",
+  satellitesStrict: "Satellite readings, suspect ones dropped",
   satellitesBest: "Satellite readings, 21 best-covered storms"
 };
 export const SCALE = [-10, -5, 0, 5, 10, 15, 20]; // in nT
@@ -40,5 +40,5 @@ export function gapChart(root, rule) {
       svg.append(el("circle", {class: d.clear ? "dot second" : "dot unclear", cx: x(d.gap), cy: y, r: 6}));
     });
   }
-  mount(root, svg, draw).textContent = "Each line is the likely range of the gap. A line that crosses zero, with a hollow dot, means the gap isn’t clear.";
+  mount(root, svg, draw).textContent = "Each line is the 95% confidence interval for the gap. A line that crosses zero, with a hollow dot, means the gap isn’t clear.";
 }

@@ -13,7 +13,11 @@ export const projects = [
   }
 ];
 
-export const bodies = {earth: {name: "Earth", link: "/"}, moon: {name: "the Moon", link: "/moon"}};
+// Credit is for the map on the globe.
+export const bodies = {
+  earth: {name: "Earth", link: "/", credit: {text: "Earth images: NASA", link: "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/"}},
+  moon: {name: "the Moon", link: "/moon", credit: {text: "Moon map: NASA", link: "https://svs.gsfc.nasa.gov/4720"}}
+};
 
 export const linkTo = (project) => `/${project.id}`;
 export const paths = [...Object.values(bodies).map((body) => body.link), ...projects.map(linkTo)];

@@ -1,4 +1,5 @@
 // Observed Dst against two models' forecasts for one storm, with a crosshair readout (pointer or arrow keys).
+// It returns a function that draws the storm only up to a given hour, for the replay. onHour hears which hour is shown, or null for all.
 import {lowest} from "./storms.js";
 import {el, fillTable, mount, nT} from "./svg.js";
 
@@ -7,7 +8,7 @@ const KEYS = Object.keys(LINES);
 const day = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", timeZone: "UTC"});
 const hour = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC"});
 
-export function stormChart(root, rows, name) {
+export function stormChart(root, rows, name, onHour = () => {}) {
   const data = rows.map((d) => ({...d, t: new Date(d.time)}));
   const peaks = Object.fromEntries(KEYS.map((key) => [key, lowest(data, key)]));
   const bottom = peaks.observed.observed - 84; // room for the label under the peak
@@ -15,7 +16,7 @@ export function stormChart(root, rows, name) {
     tabindex: 0, role: "img",
     "aria-label": `Line chart of the ${name} storm. Observed Dst fell to ${nT(peaks.observed.observed)} nT. The 1st place forecast reached ${nT(peaks.first.first)} nT and 2nd place ${nT(peaks.second.second)} nT.`
   });
-  let picked = null;
+  let picked = null, until = null;
 
   function draw() {
     const w = svg.clientWidth, h = svg.clientHeight;
@@ -34,9 +35,16 @@ export function stormChart(root, rows, name) {
       if (d.t.getUTCHours() || x(d.t) > w - 36) continue;
       svg.append(el("text", {x: x(d.t), y: h - 8, "text-anchor": "middle"}, day.format(d.t)));
     }
+    const floor = Math.floor(until ?? 0), part = (until ?? 0) - floor;
+    const head = (key) => data[floor][key] + ((data[floor + 1] ?? data[floor])[key] - data[floor][key]) * part;
+    const lines = until == null ? data : [...data.slice(0, floor + 1), {t: +data[floor].t + part * 3.6e6, ...Object.fromEntries(KEYS.map((key) => [key, head(key)]))}];
     for (const key of KEYS) {
-      const path = data.map((d, i) => `${i ? "L" : "M"}${x(d.t).toFixed(1)},${y(d[key]).toFixed(1)}`).join("");
+      const path = lines.map((d, i) => `${i ? "L" : "M"}${x(d.t).toFixed(1)},${y(d[key]).toFixed(1)}`).join("");
       svg.append(el("path", {class: `line ${key}`, d: path}));
+    }
+    if (until != null) {
+      for (const key of KEYS) svg.append(el("circle", {class: `dot ${key}`, cx: x(lines.at(-1).t), cy: y(head(key)), r: 6}));
+      return tell(data[floor]);
     }
     for (const key of KEYS) {
       const p = peaks[key];
@@ -56,7 +64,16 @@ export function stormChart(root, rows, name) {
       svg.append(el("line", {class: "cross", x1: x(d.t), x2: x(d.t), y1: m.top, y2: h - m.bottom}));
       for (const key of KEYS) svg.append(el("circle", {class: `dot ${key}`, cx: x(d.t), cy: y(d[key]), r: 4}));
     }
-    const at = picked == null ? null : data[picked];
+    tell(picked == null ? null : data[picked]);
+  }
+
+  let told;
+  function tell(at) {
+    if (at === told) return;
+    told = at;
+    onHour(at);
+    // A screen reader would otherwise read out every hour of the replay.
+    readout.setAttribute("aria-live", until == null ? "polite" : "off");
     readout.textContent = at
       ? `${hour.format(at.t)} UTC: ${KEYS.map((key) => `${LINES[key]} ${nT(at[key])}`).join(", ")} nT`
       : "Move across the chart to read each hour.";
@@ -65,6 +82,7 @@ export function stormChart(root, rows, name) {
   const readout = mount(root, svg, draw);
 
   function pick(i) {
+    if (until != null) return;
     picked = i == null ? null : Math.max(0, Math.min(data.length - 1, i));
     draw();
   }
@@ -80,6 +98,12 @@ export function stormChart(root, rows, name) {
     e.preventDefault();
     pick((picked ?? data.indexOf(peaks.observed)) + step);
   });
+
+  return (hours) => {
+    until = hours;
+    picked = null;
+    draw();
+  };
 }
 
 export const stormTable = (body, rows) => fillTable(body, rows
