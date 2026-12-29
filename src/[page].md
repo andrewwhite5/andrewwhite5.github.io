@@ -61,14 +61,14 @@ title: null
 <button class="icon right" aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>
 <ol id="sunstormSteps">
-<li data-line="The Sun throws out a cloud of charged particles."><strong>The Sun throws out a cloud.</strong> It’s made of charged particles and carries its own magnetic field. Telescopes in space can spot it leaving. Most take a few days to reach Earth, but the fastest take <a href="https://www.spaceweather.gov/phenomena/coronal-mass-ejections">less than a day</a>.</li>
-<li data-line="A satellite feels it before Earth does."><strong>A satellite feels it first.</strong> Satellites about <a href="https://science.nasa.gov/mission/dscovr/">1.5 million km</a> from Earth, 1% of the way to the Sun, measure the cloud as it passes. That often gives <a href="https://www.spaceweather.gov/phenomena/coronal-mass-ejections">15 to 60 minutes</a> of warning. The models I tested use these readings.</li>
-<li data-line="Most of it flows around Earth’s magnetic field."><strong>Earth’s field is disturbed.</strong> The cloud parts like water around a rock. But if the cloud’s magnetic field points the opposite way to Earth’s, some of it gets in through the long tail on the night side.</li>
-<li data-line="Some particles get trapped, and the aurora grows."><strong>Some particles get trapped.</strong> They circle Earth in a giant ring. Others race down toward the poles and light up the aurora. On the ground, GPS drifts and unwanted currents can flow through power lines.</li>
+<li data-line="A cloud of charged particles erupts from the Sun."><strong>A cloud of particles erupts from the Sun.</strong> The cloud is made of charged particles and carries its own magnetic field. Telescopes in space can see it leave. Most clouds take a few days to reach Earth, but the fastest arrive in <a href="https://www.spaceweather.gov/phenomena/coronal-mass-ejections">less than a day</a>.</li>
+<li data-line="Satellites measure it before it reaches Earth."><strong>Satellites measure it before it reaches Earth.</strong> These satellites sit about <a href="https://science.nasa.gov/mission/dscovr/">1.5 million km</a> from Earth, 1% of the way to the Sun. Their readings often give <a href="https://www.spaceweather.gov/phenomena/coronal-mass-ejections">15 to 60 minutes</a> of warning, and they’re the input to the models I tested.</li>
+<li data-line="The cloud disturbs Earth’s magnetic field."><strong>The cloud disturbs Earth’s magnetic field.</strong> Most of the cloud flows around Earth’s field. If the cloud’s magnetic field points the opposite way to Earth’s, some of its particles get in, mainly through the long tail on the night side.</li>
+<li data-line="Some particles stay trapped, and the aurora grows."><strong>Some particles stay trapped around Earth.</strong> Trapped particles circle Earth in a ring. Others follow the field down toward the poles and cause the aurora. On the ground, GPS becomes less accurate, and unwanted currents can flow through power lines.</li>
 </ol>
 </figure>
 <div class="finding">
-<p><strong>How strong is a storm?</strong> Scientists use a number called Dst, which tracks how much that giant ring weakens Earth’s magnetic field at the ground. It’s measured in nanoteslas (nT). Near zero is quiet, −100 is an intense storm, and May 2024 reached −406.</p>
+<p><strong>How strong is a storm?</strong> Scientists use a number called Dst, which tracks how much a ring of trapped particles around Earth weakens its magnetic field at the ground. It’s measured in nanoteslas (nT). Near zero is quiet, −100 is an intense storm, and May 2024 reached −406.</p>
 </div>
 </article>
 <article class="card">
