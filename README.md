@@ -1,12 +1,12 @@
 # andrewwhite5.github.io
 
-Andrew White's personal site, built with [Observable Framework](https://observablehq.com/framework/). The site is a work in progress.
+My personal site, built with [Observable Framework](https://observablehq.com/framework/). The site is a work in progress.
 
 ## Running it
 
 ```
 npm.cmd install
-npm.cmd run dev      # live preview at http://127.0.0.1:3000, on this PC only
+npm.cmd run dev      # live preview at http://127.0.0.1:3000, only on your own computer
 npm.cmd run build    # writes the finished site to dist/
 npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading, project links and the storm numbers on the page
 ```
@@ -40,8 +40,10 @@ npm.cmd test         # checks the sun, aurora, storm levels, NOAA reading, proje
 - `src/components/svg.js`: helpers the charts share
 - `src/components/gapChart.js`: the gap between the top two models in five versions of the test
 - `src/components/errorBars.js`: the table of forecast errors, with bars
+- `src/components/dates.js`: how dates and times are written
 - `src/components/storms.js`: finds a storm's peak, averages how far a model missed it, and sets the pace of the replay
 - `src/style.css`: the colors, fonts and layout
+- `src/fonts/`: Instrument Sans and Instrument Serif, Latin letters only, from Google Fonts, with their SIL Open Font Licenses
 - `src/data/space-weather.json.js`: saves the latest Dst when the site is built, using `latest-dst.js` to get it from NOAA
 - `src/data/storms.json`: hourly Dst and forecasts for May 2024, how far each model missed every storm's peak (newer storms and the competition's), and each method's errors. Written by `scripts/export_storms.py` from the geomag-storm-forecast repo's results and saved forecasts
 - `.github/workflows/publish.yml`: tests, builds and publishes the site on every push, and every hour so the saved Dst stays fresh

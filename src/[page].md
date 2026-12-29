@@ -84,7 +84,7 @@ title: null
 <details><summary>Show the numbers</summary><div class="scroll"><table><thead><tr><th>Hour (UTC)</th><th>Observed</th><th>1st place</th><th>2nd place</th></tr></thead><tbody id="mayNumbers"></tbody></table></div></details>
 </figure>
 <div class="finding">
-<p>This was the biggest of the 27 newer storms I tested, reaching −406 nT at 02:00 UTC on 11 May. Both models followed Dst down as it fell. 1st place bottomed out at −311 nT three hours before the peak, then eased off while the storm kept deepening. 2nd place eased off less, then fell further, and reached its lowest point, −376 nT, three hours after the peak. At their deepest, 2nd place was about 30 nT short of the peak and 1st place about 95 nT short.</p>
+<p>This was the biggest of the 27 newer storms I tested, reaching −406 nT at 02:00 UTC on May 11. Both models followed Dst down as it fell. 1st place bottomed out at −311 nT three hours before the peak, then eased off while the storm kept deepening. 2nd place eased off less, then fell further, and reached its lowest point, −376 nT, three hours after the peak. At their deepest, 2nd place was about 30 nT short of the peak and 1st place about 95 nT short.</p>
 <p class="caveat">The forecasts were run afterwards on saved copies of the satellites’ real-time readings, the same kind of data the models were trained on. The sky is an illustration that follows the observed Dst.</p>
 </div>
 </article>
@@ -198,13 +198,14 @@ title: null
 <article class="card">
 <div class="finding">
 <h2>Results will come after the competition</h2>
-<p>I’m working on this now. The competition ends on 31 March 2027, and I’ll add my method, results, and code after that.</p>
+<p>I’m working on this now. The competition ends on March 31, 2027, and I’ll add my method, results, and code after that.</p>
 </div>
 </article>
 </main>
 </div>
 
 ```js
+import {hourUTC, yourHour} from "./components/dates.js";
 import {level, strength} from "./components/dst.js";
 import {sky} from "./components/sky.js";
 import {earth} from "./components/earth.js";
@@ -242,7 +243,6 @@ for (const project of projects) {
 let demoReady = false; // the rover demo is built the first time its page opens
 const [heroTrees, mayTrees] = document.querySelectorAll(".trees");
 for (const row of [heroTrees, mayTrees]) trees(row);
-const when = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC"});
 const peak = lowest(results.may, "observed").observed;
 const globe = earth($("globe"), {earth: $("earthPointer"), moon: $("moonPointer")}, $("behind"), {
   night: await FileAttachment("images/earth-night.jpg").url(),
@@ -278,8 +278,8 @@ function show(dst, note) {
 
 const showLatest = () => show(now.dst, now.dst == null
   ? ["NOAA couldn’t be reached when this page was built"]
-  : ["Latest ", term("dst", "Dst"), `, ${when.format(new Date(now.time))} UTC`]);
-const showPeak = () => show(peak, ["May 2024 peak, 11 May, 02:00 UTC"]);
+  : ["Latest ", term("dst", "Dst"), `, ${yourHour(new Date(now.time))}`]);
+const showPeak = () => show(peak, ["May 2024 peak, on May 11 at 02:00 UTC"]);
 
 slider.oninput = () => {
   const dst = slider.value === "0" ? 0 : -slider.value;
@@ -297,7 +297,7 @@ const drawMay = stormChart($("may"), results.may, "May 2024", (hour) => {
   const {time, observed} = hour ?? lowest(results.may, "observed");
   const strong = document.createElement("span");
   strong.textContent = level(observed);
-  $("mayHour").replaceChildren(`${when.format(new Date(time))} UTC: ${signed(observed)}, `, strong);
+  $("mayHour").replaceChildren(`${hourUTC(new Date(time))}: ${signed(observed)}, `, strong);
   setMaySky(observed);
 });
 const hourAt = pace(results.may);

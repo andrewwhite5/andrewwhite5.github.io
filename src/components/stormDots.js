@@ -1,17 +1,17 @@
 // Two dots per storm: how far each model's forecast missed the peak. Storms run from weakest to strongest.
 // Every chart uses the same height scale, so two sets of storms can be compared.
+import {fullDay} from "./dates.js";
 import {lead, peakMiss} from "./storms.js";
 import {el, fillTable, mount, nT} from "./svg.js";
 
 const MOST = 260; // top of the scale, in nT
 const BIG = -200; // storms this strong are shaded
 const NAMES = {first: "1st place", second: "2nd place"};
-const day = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
 
 // Newer storms are named by date. The competition hid its dates, so its storms are only numbered, in time order.
 function nameOf({storm}) {
   const [, y, m, d] = storm.match(/^S(\d{4})(\d\d)(\d\d)$/) ?? [];
-  return y ? day.format(Date.UTC(y, m - 1, d)) : `Storm ${storm.slice(1)}`;
+  return y ? fullDay(Date.UTC(y, m - 1, d)) : `Storm ${storm.slice(1)}`;
 }
 
 export function stormDots(root, storms, name) {

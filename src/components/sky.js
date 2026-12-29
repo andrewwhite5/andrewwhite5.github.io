@@ -1,5 +1,5 @@
 // The backdrop: an aurora whose strength and color follow the Dst index. It is an illustration, not a simulation.
-// Storm colors and shapes are based on photos of 10-11 May 2024: magenta and violet above, soft green
+// Storm colors and shapes are based on photos of May 10-11, 2024: magenta and violet above, soft green
 // lower down, and broad uneven rays that seem to lean toward a point overhead.
 // It draws a small canvas a few times a second and lets the browser scale it up, to stay light on the CPU.
 import {strength} from "./dst.js";

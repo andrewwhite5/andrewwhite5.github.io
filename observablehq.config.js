@@ -21,6 +21,11 @@ function about(path) {
   ].join("");
 }
 
+// Google Fonts' files for Latin letters, kept in src/fonts so that visitors' browsers don't contact Google.
+// They're declared here because Observable can't bundle font files from style.css. The build copies them to this address.
+const face = (name, file, weight) => `@font-face { font-family: "${name}"; font-weight: ${weight}; font-display: swap; src: url("/_file/fonts/${file}.woff2") format("woff2"); }`;
+const fonts = `<style>${face("Instrument Sans", "instrument-sans", "400 700")} ${face("Instrument Serif", "instrument-serif", "400")}</style>`;
+
 // The local preview gets an orange icon, so its tab is easy to tell from the live site's.
 const icon = process.argv.includes("preview") ? "icon-preview" : "icon";
 
@@ -36,9 +41,7 @@ export default {
   header: "",
   footer: "",
   style: "style.css",
-  globalStylesheets: [
-    "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap"
-  ],
+  globalStylesheets: [], // without this, Observable loads its own font from Google
   // Keeps search engines away until the site is meant to be public.
-  head: ({path}) => `<meta name="robots" content="noindex"><link rel="icon" href="images/${icon}.png" type="image/png" sizes="192x192">${about(path)}`
+  head: ({path}) => `<meta name="robots" content="noindex"><link rel="icon" href="images/${icon}.png" type="image/png" sizes="192x192">${fonts}${about(path)}`
 };

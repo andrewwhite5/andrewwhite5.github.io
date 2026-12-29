@@ -98,7 +98,7 @@ test("the May 2024 figures match the results", () => {
   assert.equal(storm, lowest(newer, "observed"), "the biggest of the newer storms");
   says(`the biggest of the ${newer.length} newer storms`);
   assert.equal(storm.observed, peak.observed);
-  says(`reaching ${nT(peak.observed)} nT at 02:00 UTC on 11 May`);
+  says(`reaching ${nT(peak.observed)} nT at 02:00 UTC on May 11`);
   assert.equal(peak.time, "2024-05-11T02:00Z");
   const short = (key) => nT(lowest(may, key)[key] - peak.observed); // as drawn on the chart
   says(`At their deepest, 2nd place was about ${short("second")} nT short of the peak and 1st place about ${short("first")} nT short`);

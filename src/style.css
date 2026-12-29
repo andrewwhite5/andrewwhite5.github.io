@@ -29,7 +29,8 @@ button { padding: 0; border: 0; background: none; color: inherit; font: inherit;
 .icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--pale); border-radius: 50%; color: var(--pale); }
 .quiet:hover, .icon:hover { background: rgb(238 242 230 / 0.12); }
 .icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.term { text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: help; }
+/* The dots are a background, because browsers draw a dotted underline off center from its word. */
+.term { line-height: 1.2; background: linear-gradient(90deg, transparent 25%, currentColor 25% 75%, transparent 75%) 0 100% / 4px 2px round no-repeat; cursor: help; }
 .termNote { position: fixed; z-index: 4; width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 10px 14px; border-radius: 10px; background: var(--pale); color: #16211e; font-size: 15px; line-height: 1.45; box-shadow: 0 6px 24px rgb(0 0 0 / 0.4); }
 :focus-visible { outline: 3px solid var(--second); outline-offset: 3px; }
 
@@ -241,7 +242,7 @@ footer { color: var(--dim); font-size: 14px; max-width: 78ch; padding-top: 28px;
   nav .badge { margin-left: auto; }
   #credit { position: static; display: block; width: fit-content; margin: 2px 0 4px; }
   /* A tap anywhere on the reading opens the slider, so its terms are explained there instead. */
-  #spaceSlot:not(.trying) #reading .term { text-decoration: none; }
+  #spaceSlot:not(.trying) #reading .term { background: none; }
   #spaceSlot.trying #reading .term { position: relative; z-index: 1; }
   #spaceSlot #explain { margin-top: 10px; }
   #spaceSlot nav { margin: 0; max-height: 36vh; overflow-y: auto; }

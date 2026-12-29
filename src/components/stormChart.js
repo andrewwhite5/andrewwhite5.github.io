@@ -1,12 +1,11 @@
 // Observed Dst against two models' forecasts for one storm, with a crosshair readout (pointer or arrow keys).
 // It returns a function that draws the storm only up to a given hour, for the replay. onHour hears which hour is shown, or null for all.
+import {day, hour, hourUTC} from "./dates.js";
 import {lowest} from "./storms.js";
 import {el, fillTable, mount, nT} from "./svg.js";
 
 const LINES = {observed: "observed", first: "1st place", second: "2nd place"};
 const KEYS = Object.keys(LINES);
-const day = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", timeZone: "UTC"});
-const hour = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC"});
 
 export function stormChart(root, rows, name, onHour = () => {}) {
   const data = rows.map((d) => ({...d, t: new Date(d.time)}));
@@ -33,7 +32,7 @@ export function stormChart(root, rows, name, onHour = () => {}) {
     }
     for (const d of data) {
       if (d.t.getUTCHours() || x(d.t) > w - 36) continue;
-      svg.append(el("text", {x: x(d.t), y: h - 8, "text-anchor": "middle"}, day.format(d.t)));
+      svg.append(el("text", {x: x(d.t), y: h - 8, "text-anchor": "middle"}, day(d.t)));
     }
     const floor = Math.floor(until ?? 0), part = (until ?? 0) - floor;
     const head = (key) => data[floor][key] + ((data[floor + 1] ?? data[floor])[key] - data[floor][key]) * part;
@@ -75,7 +74,7 @@ export function stormChart(root, rows, name, onHour = () => {}) {
     // A screen reader would otherwise read out every hour of the replay.
     readout.setAttribute("aria-live", until == null ? "polite" : "off");
     readout.textContent = at
-      ? `${hour.format(at.t)} UTC: ${KEYS.map((key) => `${LINES[key]} ${nT(at[key])}`).join(", ")} nT`
+      ? `${hourUTC(at.t)}: ${KEYS.map((key) => `${LINES[key]} ${nT(at[key])}`).join(", ")} nT`
       : "Move across the chart to read each hour.";
   }
 
@@ -107,4 +106,4 @@ export function stormChart(root, rows, name, onHour = () => {}) {
 }
 
 export const stormTable = (body, rows) => fillTable(body, rows
-  .map((d) => [hour.format(new Date(d.time)), ...KEYS.map((key) => nT(d[key]))]));
+  .map((d) => [hour(new Date(d.time)), ...KEYS.map((key) => nT(d[key]))]));

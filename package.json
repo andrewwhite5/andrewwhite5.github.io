@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/framework.js preview",
     "build": "node scripts/framework.js build",
-    "postbuild": "node --eval \"fs.copyFileSync('src/images/share.jpg', 'dist/share.jpg')\"",
+    "postbuild": "node --eval \"fs.copyFileSync('src/images/share.jpg', 'dist/share.jpg'); fs.cpSync('src/fonts', 'dist/_file/fonts', {recursive: true})\"",
     "test": "node --test"
   },
   "dependencies": {
